@@ -963,6 +963,104 @@ class TestFunctionalDryRunIntegration(unittest.TestCase):
                 text=True,
             )
 
+        dl_kern_script = FORGE_ROOT / "tools" / "download_prebuilt_kernel.py"
+        if dl_kern_script.is_file():
+            subprocess.run(
+                [sys.executable, str(dl_kern_script), "--check"],
+                cwd=str(FORGE_ROOT),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+    def test_port_oplus_and_release_packager_e2e(self) -> None:
+        port_script = FORGE_ROOT / "kitchen" / "port_oplus.py"
+        pkg_script = FORGE_ROOT / "flasher" / "package_release.py"
+        vbmeta_script = FORGE_ROOT / "flasher" / "vbmeta" / "make_vbmeta.py"
+        if not (port_script.is_file() and pkg_script.is_file() and vbmeta_script.is_file()):
+            self.skipTest("port_oplus.py or package_release.py missing")
+
+        with tempfile.TemporaryDirectory(prefix="frost_port_pkg_e2e_") as tmp:
+            root = Path(tmp)
+            stock = root / "stock"
+            donor = root / "donor"
+            hal_pack = root / "hal_pack"
+            staging = root / "work" / "staging_system"
+            out_dir = root / "out"
+            dist_dir = root / "dist"
+
+            (stock / "system_ext" / "apex").mkdir(parents=True, exist_ok=True)
+            (stock / "system_ext" / "apex" / "com.android.vndk.v30.apex").write_bytes(b"VNDK30_APEX")
+
+            (donor / "system" / "system" / "etc" / "vintf").mkdir(parents=True, exist_ok=True)
+            (donor / "system" / "system" / "build.prop").write_text(
+                "ro.build.version.release=12\nro.build.version.sdk=31\n", encoding="utf-8", newline="\n"
+            )
+            (donor / "system" / "system" / "etc" / "vintf" / "manifest.xml").write_text(
+                '<manifest version="1.0" type="framework"><vendor-ndk><version>31</version></vendor-ndk></manifest>\n',
+                encoding="utf-8",
+                newline="\n",
+            )
+            (donor / "my_product").mkdir(parents=True, exist_ok=True)
+            (donor / "my_product" / "build.prop").write_text("ro.oplus.image.my_product.type=RU\n", encoding="utf-8", newline="\n")
+            (hal_pack / "system" / "bin").mkdir(parents=True, exist_ok=True)
+            (hal_pack / "system" / "bin" / "frost-early-hal.sh").write_text("#!/system/bin/sh\n", encoding="utf-8", newline="\n")
+
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(port_script),
+                    "--stock-dir",
+                    str(stock),
+                    "--donor-dir",
+                    str(donor),
+                    "--staging-dir",
+                    str(staging),
+                    "--hal-dir",
+                    str(hal_pack),
+                    "--profile",
+                    "realmeui3_max",
+                ],
+                cwd=str(FORGE_ROOT),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertTrue((staging / "system" / "system_ext" / "apex" / "com.android.vndk.v30.apex").is_file())
+            self.assertTrue((staging / "my_product" / "build.prop").is_file())
+
+            (out_dir / "kernel").mkdir(parents=True, exist_ok=True)
+            (out_dir / "system.img").write_bytes(b"\x3a\xff\x26\xed" + b"\x00" * 252)
+            (out_dir / "boot.img").write_bytes(b"ANDROID!" + b"\x00" * 4088)
+            (out_dir / "kernel" / "Image.gz").write_bytes(b"\x1f\x8b\x08\x00")
+            (out_dir / "kernel" / "AnyKernel3-frost-ksu.zip").write_bytes(b"PK\x05\x06" + b"\x00" * 18)
+
+            subprocess.run(
+                [sys.executable, str(vbmeta_script), "--out", str(out_dir / "vbmeta.img")],
+                cwd=str(FORGE_ROOT),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(pkg_script),
+                    "--out-dir",
+                    str(out_dir),
+                    "--dist-dir",
+                    str(dist_dir),
+                    "--profile",
+                    "realmeui3_max",
+                ],
+                cwd=str(FORGE_ROOT),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            zips = list(dist_dir.glob("*.zip"))
+            self.assertGreaterEqual(len(zips), 1)
+
 
 def load_full_suite() -> unittest.TestSuite:
     loader = unittest.TestLoader()
