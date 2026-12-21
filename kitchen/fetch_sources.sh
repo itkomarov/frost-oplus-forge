@@ -137,7 +137,8 @@ resolve_source() {
             local abs_file
             abs_file="$(cd "$(dirname "${input_spec}")" && pwd)/$(basename "${input_spec}")"
             validate_nonempty_archive "${abs_file}" "${role}"
-            local staged_link="${role_dl_dir}/$(basename "${abs_file}")"
+            local staged_link
+            staged_link="${role_dl_dir}/$(basename "${abs_file}")"
             if [[ "${abs_file}" != "${staged_link}" ]]; then
                 ln -sf "${abs_file}" "${staged_link}"
             fi

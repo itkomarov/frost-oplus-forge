@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # Frost Stealth Guard — KernelSU-Next / Magisk Module Customizer
-SKIPUNZIP=0
+export SKIPUNZIP=0
 
 ui_print "- Installing Frost Stealth Guard (SUSFS v2.4.0 + Verified Boot Green)"
 ui_print "- Target Device: Xiaomi POCO C40 (frost / JLQ JR510)"

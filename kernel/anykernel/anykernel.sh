@@ -1,6 +1,7 @@
 ### AnyKernel3 Ramdisk Mod Script
 ## osm0sis @ xda-developers
 ## Frost Oxygen/Realme Forge — POCO C40 (frost / JLQ JR510)
+# shellcheck shell=sh disable=SC2034,SC2289,SC1091
 
 ### AnyKernel setup
 properties() { '

@@ -8,13 +8,13 @@ FORGE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=../configs/frost.env
 source "${FORGE_ROOT}/configs/frost.env"
 
-WORK_PATH="${FORGE_ROOT}/${FORGE_WORK_DIR}"
-DOWNLOAD_PATH="${FORGE_ROOT}/${FORGE_DOWNLOAD_DIR}"
-OUT_PATH="${FORGE_ROOT}/${FORGE_OUT_DIR}"
-DIST_PATH="${FORGE_ROOT}/${FORGE_DIST_DIR}"
-STAGE_ROOTFS="${WORK_PATH}/staging_system"
-STOCK_EXTRACTED="${WORK_PATH}/stock_frost"
-DONOR_EXTRACTED="${WORK_PATH}/donor_oplus"
+export WORK_PATH="${FORGE_ROOT}/${FORGE_WORK_DIR}"
+export DOWNLOAD_PATH="${FORGE_ROOT}/${FORGE_DOWNLOAD_DIR}"
+export OUT_PATH="${FORGE_ROOT}/${FORGE_OUT_DIR}"
+export DIST_PATH="${FORGE_ROOT}/${FORGE_DIST_DIR}"
+export STAGE_ROOTFS="${WORK_PATH}/staging_system"
+export STOCK_EXTRACTED="${WORK_PATH}/stock_frost"
+export DONOR_EXTRACTED="${WORK_PATH}/donor_oplus"
 
 if [[ -t 1 ]]; then
     C_RESET=$'\033[0m'

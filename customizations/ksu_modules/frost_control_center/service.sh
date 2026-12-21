@@ -5,7 +5,7 @@
 # Battery: 6000 mAh (sgm4154x charger IC) | RAM: 4 GB LPDDR4x + lz4 ZRAM
 # ==============================================================================
 
-MODDIR="${0%/*}"
+export MODDIR="${0%/*}"
 STATE_DIR="/data/adb/frost_cc"
 mkdir -p "${STATE_DIR}"
 

@@ -635,7 +635,16 @@ chmod +x "${RESTORE_SH}"
 
 # Generate companion Windows PowerShell restore_backup.ps1 inside the backup folder as well
 RESTORE_PS1="${OUT_DIR}/restore_backup.ps1"
-cat <<RESTORE_PS1_EOF > "${RESTORE_PS1}"
+EFS_PS_ITEMS=""
+if [[ "${#BACKED_UP_EFS[@]}" -gt 0 ]]; then
+    EFS_PS_ITEMS="$(printf '"%s",' "${BACKED_UP_EFS[@]}" | sed 's/,$//')"
+fi
+BOOT_PS_ITEMS=""
+if [[ "${#BACKED_UP_BOOT[@]}" -gt 0 ]]; then
+    BOOT_PS_ITEMS="$(printf '"%s",' "${BACKED_UP_BOOT[@]}" | sed 's/,$//')"
+fi
+
+cat <<RESTORE_PS1_HEAD > "${RESTORE_PS1}"
 param(
     [ValidateSet("boot", "efs", "all")]
     [string]\$Mode = "boot",
@@ -643,41 +652,44 @@ param(
 )
 \$ErrorActionPreference = "Stop"
 \$BackupDir = Split-Path -Parent \$MyInvocation.MyCommand.Path
-\$EfsList = @($(if [[ "${#BACKED_UP_EFS[@]}" -gt 0 ]]; then printf '"%s",' "${BACKED_UP_EFS[@]}" | sed 's/,$//'; fi))
-\$BootList = @($(if [[ "${#BACKED_UP_BOOT[@]}" -gt 0 ]]; then printf '"%s",' "${BACKED_UP_BOOT[@]}" | sed 's/,$//'; fi))
+\$EfsList = @(${EFS_PS_ITEMS})
+\$BootList = @(${BOOT_PS_ITEMS})
+RESTORE_PS1_HEAD
+
+cat <<'RESTORE_PS1_BODY' >> "${RESTORE_PS1}"
 
 Write-Host "[RESTORE] Проверка контрольных сумм SHA256SUMS.txt..." -ForegroundColor Cyan
-Get-Content (Join-Path \$BackupDir "SHA256SUMS.txt") | ForEach-Object {
-    \$line = \$_.Trim()
-    if (-not \$line) { return }
-    \$parts = \$line -split '\s+', 2
-    \$expected = \$parts[0].ToLowerInvariant()
-    \$rel = \$parts[1] -replace '/', [IO.Path]::DirectorySeparatorChar
-    \$full = Join-Path \$BackupDir \$rel
-    \$actual = (Get-FileHash -LiteralPath \$full -Algorithm SHA256).Hash.ToLowerInvariant()
-    if (\$actual -ne \$expected) {
-        throw "SHA-256 mismatch on \$rel (expected \$expected, got \$actual)"
+Get-Content (Join-Path $BackupDir "SHA256SUMS.txt") | ForEach-Object {
+    $line = $_.Trim()
+    if (-not $line) { return }
+    $parts = $line -split '\s+', 2
+    $expected = $parts[0].ToLowerInvariant()
+    $rel = $parts[1] -replace '/', [IO.Path]::DirectorySeparatorChar
+    $full = Join-Path $BackupDir $rel
+    $actual = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actual -ne $expected) {
+        throw "SHA-256 mismatch on $rel (expected $expected, got $actual)"
     }
 }
 Write-Host "[OK] Все файлы резервной копии прошли проверку SHA-256." -ForegroundColor Green
 
-if (-not \$Yes) {
-    \$ans = Read-Host "Восстановить разделы в режиме '\$Mode'? Введите YES для подтверждения"
-    if (\$ans -ne "YES") { throw "Операция отменена пользователем." }
+if (-not $Yes) {
+    $ans = Read-Host "Восстановить разделы в режиме '$Mode'? Введите YES для подтверждения"
+    if ($ans -ne "YES") { throw "Операция отменена пользователем." }
 }
 
-\$adbState = ""
-try { \$adbState = (& adb get-state 2>\$null).Trim() } catch {}
+$adbState = ""
+try { $adbState = (& adb get-state 2>$null).Trim() } catch {}
 
-if (\$Mode -eq "boot" -and \$adbState -ne "recovery") {
-    \$fbDevs = (& fastboot devices 2>\$null)
-    if (\$fbDevs) {
-        foreach (\$p in \$BootList) {
-            \$img = Join-Path \$BackupDir "partitions\\\$p.img"
-            if (Test-Path -LiteralPath \$img) {
-                Write-Host "[FASTBOOT] Прошивка \$p..." -ForegroundColor Cyan
-                & fastboot flash \$p \$img
-                if (\$LASTEXITCODE -ne 0) { throw "Ошибка fastboot flash \$p" }
+if ($Mode -eq "boot" -and $adbState -ne "recovery") {
+    $fbDevs = (& fastboot devices 2>$null)
+    if ($fbDevs) {
+        foreach ($p in $BootList) {
+            $img = Join-Path $BackupDir "partitions\$p.img"
+            if (Test-Path -LiteralPath $img) {
+                Write-Host "[FASTBOOT] Прошивка $p..." -ForegroundColor Cyan
+                & fastboot flash $p $img
+                if ($LASTEXITCODE -ne 0) { throw "Ошибка fastboot flash $p" }
             }
         }
         Write-Host "[OK] Загрузочные разделы восстановлены через Fastboot." -ForegroundColor Green
@@ -685,30 +697,30 @@ if (\$Mode -eq "boot" -and \$adbState -ne "recovery") {
     }
 }
 
-if (\$adbState -ne "recovery") {
+if ($adbState -ne "recovery") {
     throw "Для восстановления подключите POCO C40 в режиме TWRP / OrangeFox Recovery (ADB)!"
 }
 
-function Restore-TwrpPartition([string]\$PartName) {
-    \$img = Join-Path \$BackupDir "partitions\\\$PartName.img"
-    if (-not (Test-Path -LiteralPath \$img)) { return }
-    Write-Host "[TWRP-ADB] Запись \$PartName.img..." -ForegroundColor Cyan
-    & adb push \$img "/tmp/restore_\$PartName.img" | Out-Null
-    if (\$LASTEXITCODE -ne 0) { throw "Ошибка adb push для \$PartName" }
-    \$cmd = "blk=`$(readlink -f /dev/block/by-name/\$PartName 2>/dev/null || readlink -f /dev/block/bootdevice/by-name/\$PartName); [ -n `"`$blk`" ] && blockdev --setrw `"`$blk`" 2>/dev/null || true; dd if=/tmp/restore_\$PartName.img of=`"`$blk`" bs=1048576 conv=fsync && rm -f /tmp/restore_\$PartName.img"
-    & adb shell \$cmd
-    if (\$LASTEXITCODE -ne 0) { throw "Ошибка записи раздела \$PartName в TWRP" }
+function Restore-TwrpPartition([string]$PartName) {
+    $img = Join-Path $BackupDir "partitions\$PartName.img"
+    if (-not (Test-Path -LiteralPath $img)) { return }
+    Write-Host "[TWRP-ADB] Запись $PartName.img..." -ForegroundColor Cyan
+    & adb push $img "/tmp/restore_$PartName.img" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Ошибка adb push для $PartName" }
+    $cmd = "blk=`$(readlink -f /dev/block/by-name/$PartName 2>/dev/null || readlink -f /dev/block/bootdevice/by-name/$PartName); [ -n `"`$blk`" ] && blockdev --setrw `"`$blk`" 2>/dev/null || true; dd if=/tmp/restore_$PartName.img of=`"`$blk`" bs=1048576 conv=fsync && rm -f /tmp/restore_$PartName.img"
+    & adb shell $cmd
+    if ($LASTEXITCODE -ne 0) { throw "Ошибка записи раздела $PartName в TWRP" }
 }
 
-if (\$Mode -eq "efs" -or \$Mode -eq "all") {
-    foreach (\$p in \$EfsList) { Restore-TwrpPartition \$p }
+if ($Mode -eq "efs" -or $Mode -eq "all") {
+    foreach ($p in $EfsList) { Restore-TwrpPartition $p }
 }
-if (\$Mode -eq "boot" -or \$Mode -eq "all") {
-    foreach (\$p in \$BootList) { Restore-TwrpPartition \$p }
+if ($Mode -eq "boot" -or $Mode -eq "all") {
+    foreach ($p in $BootList) { Restore-TwrpPartition $p }
 }
 & adb shell "sync" | Out-Null
-Write-Host "[OK] Восстановление (\$Mode) успешно завершено!" -ForegroundColor Green
-RESTORE_PS1_EOF
+Write-Host "[OK] Восстановление ($Mode) успешно завершено!" -ForegroundColor Green
+RESTORE_PS1_BODY
 
 log_ok "======================================================================"
 log_ok "Резервная копия POCO C40 (frost) успешно создана и проверена по SHA-256!"

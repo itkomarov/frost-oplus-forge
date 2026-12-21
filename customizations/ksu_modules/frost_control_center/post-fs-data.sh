@@ -4,7 +4,7 @@
 # Initializes persistent configuration and early game FPS prop overrides.
 # ==============================================================================
 
-MODDIR="${0%/*}"
+export MODDIR="${0%/*}"
 STATE_DIR="/data/adb/frost_cc"
 
 mkdir -p "${STATE_DIR}"
