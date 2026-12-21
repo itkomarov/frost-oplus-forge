@@ -8,7 +8,7 @@ STOCK ?=
 JOBS ?= $(shell command -v nproc >/dev/null 2>&1 && nproc || echo 4)
 PORT ?= 8080
 
-.PHONY: help setup tui verify kernel hal port tuning custom repack package all docker-image docker-build docker-tui serve clean
+.PHONY: help setup tui verify kernel prebuilt-kernel hal port tuning custom repack package all all-fast docker-image docker-build docker-tui serve clean
 
 help:
 	@./forge.sh --help
@@ -25,11 +25,19 @@ verify:
 kernel:
 	@./forge.sh kernel --jobs "$(JOBS)"
 
+prebuilt-kernel:
+	@./forge.sh prebuilt-kernel
+
 hal:
 	@./forge.sh hal-pack
 
 all:
 	@./forge.sh all --profile "$(PROFILE)" --jobs "$(JOBS)" \
+		$(if $(DONOR),--donor "$(DONOR)",) \
+		$(if $(STOCK),--stock "$(STOCK)",)
+
+all-fast:
+	@./forge.sh all --skip-kernel --profile "$(PROFILE)" --jobs "$(JOBS)" \
 		$(if $(DONOR),--donor "$(DONOR)",) \
 		$(if $(STOCK),--stock "$(STOCK)",)
 

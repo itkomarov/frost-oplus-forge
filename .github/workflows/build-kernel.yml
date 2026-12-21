@@ -17,7 +17,6 @@ on:
       - "kernel/**"
       - "configs/frost.env"
       - "lib/common.sh"
-      - "forge.sh"
       - ".github/workflows/build-kernel.yml"
 
 permissions:

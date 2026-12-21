@@ -1071,6 +1071,33 @@ class TestFunctionalDryRunIntegration(unittest.TestCase):
             zips = list(dist_dir.glob("*.zip"))
             self.assertGreaterEqual(len(zips), 1)
 
+    def test_prebuilt_kernel_and_repack_contract(self) -> None:
+        forge_sh = (FORGE_ROOT / "forge.sh").read_text(encoding="utf-8")
+        self.assertIn("prebuilt-kernel)", forge_sh)
+        self.assertIn("--prebuilt-kernel", forge_sh)
+        self.assertIn("run_prebuilt_kernel", forge_sh)
+
+        repack_local = FORGE_ROOT / "tools" / "repack_boot_local.py"
+        dl_prebuilt = FORGE_ROOT / "tools" / "download_prebuilt_kernel.py"
+        for tool in (repack_local, dl_prebuilt):
+            subprocess.run(
+                [sys.executable, str(tool), "--check"],
+                cwd=str(FORGE_ROOT),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+        real_kimg = FORGE_ROOT / "out" / "kernel" / "Image.gz"
+        if real_kimg.is_file() and real_kimg.stat().st_size > 1_000_000:
+            import gzip
+
+            raw_img = gzip.decompress(real_kimg.read_bytes())
+            self.assertEqual(raw_img[0x38:0x3C], b"ARMd", "Expected ARM64 Linux Image header magic at 0x38")
+            self.assertIn(b"Linux version 5.4.242", raw_img)
+            self.assertIn(b"susfs", raw_img.lower())
+            self.assertIn(b"tcp_bbr", raw_img)
+
 
 def load_full_suite() -> unittest.TestSuite:
     loader = unittest.TestLoader()

@@ -20,8 +20,9 @@ Usage:
 Commands:
   setup-vds     Install all Ubuntu 22.04/24.04 VDS dependencies & Android image tools
   fetch         Download/verify stock frost firmware & OOS12/RealmeUI3 donor ROM
-  kernel        Compile frost-r-oss 5.4.242 + KernelSU-Next + SUSFS + JR510 fixes
-  hal-pack      Assemble frost JLQ JR510 HAL/sensor/BT/USB/IMS/backlight driver pack
+  kernel          Compile frost-r-oss 5.4.242 + KernelSU-Next + SUSFS + JR510 fixes
+  prebuilt-kernel Download verified prebuilt 5.4.242 kernel from GitHub Releases
+  hal-pack        Assemble frost JLQ JR510 HAL/sensor/BT/USB/IMS/backlight driver pack
   port-rom      Unpack stock + donor, flatten Oplus my_* partitions & bridge VNDK 30
   smali-patch   Patch framework.jar, services.jar & SystemUI bytecode for frost + perf
   tuning        Apply 4GB RAM ZRAM/PSI-LMKD, Mali-G52 GPU, Cortex-A55 ART & debloat
@@ -43,7 +44,8 @@ Options:
   --stock <path|url>     Path or URL to POCO C40 V13.0.17.0.RGFRUXM fastboot/recovery package
   --profile <name>       Donor profile: realmeui3_max (default) | oxygenos12_clean | coloros12_full
   --jobs <N>             Parallel build jobs (default: nproc)
-  --skip-kernel          Reuse prebuilt/existing out/kernel/Image.gz during 'all'
+  --skip-kernel          Skip local kernel compile; auto-downloads prebuilt release if missing
+  --prebuilt-kernel      Alias for --skip-kernel (uses prebuilt v1.0.0+ GitHub Release kernel)
   --skip-smali           Skip optional APK/JAR bytecode patching stage
 EOF
 }
@@ -64,7 +66,7 @@ while [[ $# -gt 0 ]]; do
         --stock)       STOCK_INPUT="${2:?Missing value for --stock}"; shift 2 ;;
         --profile)     DONOR_PROFILE="${2:?Missing value for --profile}"; shift 2 ;;
         --jobs|-j)     BUILD_JOBS="${2:?Missing value for --jobs}"; shift 2 ;;
-        --skip-kernel) SKIP_KERNEL=1; shift ;;
+        --skip-kernel|--prebuilt-kernel) SKIP_KERNEL=1; shift ;;
         --skip-smali)  SKIP_SMALI=1; shift ;;
         -h|--help)     usage; exit 0 ;;
         *)             die "Unknown option: $1 (see ./forge.sh --help)" ;;
@@ -75,7 +77,8 @@ export DONOR_INPUT STOCK_INPUT DONOR_PROFILE JOBS="${BUILD_JOBS}"
 
 run_setup_vds()   { require_linux_vds; bash "${FORGE_ROOT}/kitchen/setup_vds.sh"; }
 run_fetch()       { require_linux_vds; ensure_dirs; bash "${FORGE_ROOT}/kitchen/fetch_sources.sh" --profile "${DONOR_PROFILE}" ${DONOR_INPUT:+--donor "${DONOR_INPUT}"} ${STOCK_INPUT:+--stock "${STOCK_INPUT}"}; }
-run_kernel()      { require_linux_vds; ensure_dirs; bash "${FORGE_ROOT}/kernel/build_kernel.sh" --jobs "${BUILD_JOBS}"; }
+run_kernel()          { require_linux_vds; ensure_dirs; bash "${FORGE_ROOT}/kernel/build_kernel.sh" --jobs "${BUILD_JOBS}"; }
+run_prebuilt_kernel() { ensure_dirs; python3 "${FORGE_ROOT}/tools/download_prebuilt_kernel.py"; }
 run_hal_pack()    { ensure_dirs; bash "${FORGE_ROOT}/device/frost/hal/build_hal_pack.sh" --stock-dir "${STOCK_EXTRACTED}" --out-dir "${OUT_PATH}/hal_pack"; }
 run_port_rom()    { require_linux_vds; ensure_dirs; python3 "${FORGE_ROOT}/kitchen/port_oplus.py" --stock-dir "${STOCK_EXTRACTED}" --donor-dir "${DONOR_EXTRACTED}" --staging-dir "${STAGE_ROOTFS}" --hal-dir "${OUT_PATH}/hal_pack" --profile "${DONOR_PROFILE}"; }
 run_smali_patch() { require_linux_vds; ensure_dirs; python3 "${FORGE_ROOT}/patches/smali/patch_framework.py" --staging-dir "${STAGE_ROOTFS}" --work-dir "${WORK_PATH}/smali_work"; }
@@ -91,11 +94,18 @@ run_tui()         { python3 "${FORGE_ROOT}/tools/frost_tui.py"; }
 run_repack()      {
     require_linux_vds
     ensure_dirs
-    if [[ -f "${STOCK_EXTRACTED}/boot.img" && -f "${OUT_PATH}/kernel/Image.gz" ]]; then
+    if [[ ! -s "${OUT_PATH}/kernel/Image.gz" ]]; then
+        log_warn "out/kernel/Image.gz missing before repack; fetching prebuilt kernel release..."
+        run_prebuilt_kernel
+    fi
+    if [[ -f "${STOCK_EXTRACTED}/boot.img" ]]; then
         bash "${FORGE_ROOT}/kernel/repack_boot.sh" \
             --stock-boot "${STOCK_EXTRACTED}/boot.img" \
             --kernel-gz "${OUT_PATH}/kernel/Image.gz" \
             --out-boot "${OUT_PATH}/boot.img"
+        [[ -s "${OUT_PATH}/boot.img" ]] || die "repack_boot.sh failed to produce ${OUT_PATH}/boot.img"
+    else
+        die "Missing ${STOCK_EXTRACTED}/boot.img — run './forge.sh fetch' before './forge.sh repack'."
     fi
     python3 "${FORGE_ROOT}/flasher/vbmeta/make_vbmeta.py" --out "${OUT_PATH}/vbmeta.img"
     bash "${FORGE_ROOT}/kitchen/repack_images.sh" --staging-dir "${STAGE_ROOTFS}" --out-dir "${OUT_PATH}"
@@ -111,9 +121,10 @@ run_verify()      { python3 "${FORGE_ROOT}/tests/run_all_checks.py"; }
 
 case "${CMD}" in
     setup-vds)   run_setup_vds ;;
-    fetch)       run_fetch ;;
-    kernel)      run_kernel ;;
-    hal-pack)    run_hal_pack ;;
+    fetch)           run_fetch ;;
+    kernel)          run_kernel ;;
+    prebuilt-kernel) run_prebuilt_kernel ;;
+    hal-pack)        run_hal_pack ;;
     port-rom)    run_port_rom ;;
     smali-patch) run_smali_patch ;;
     tuning)      run_tuning ;;
@@ -135,8 +146,11 @@ case "${CMD}" in
         run_fetch
         if [[ "${SKIP_KERNEL}" -eq 0 ]]; then
             run_kernel
+        elif [[ -s "${OUT_PATH}/kernel/Image.gz" ]]; then
+            log_info "Reusing existing prebuilt kernel at ${OUT_PATH}/kernel/Image.gz (--skip-kernel)"
         else
-            log_warn "Skipping kernel compile (--skip-kernel); expecting ${OUT_PATH}/kernel/Image.gz"
+            log_info "Downloading prebuilt kernel from GitHub Releases (--skip-kernel)..."
+            run_prebuilt_kernel
         fi
         run_hal_pack
         run_port_rom
