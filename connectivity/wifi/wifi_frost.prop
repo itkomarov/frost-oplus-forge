@@ -1,0 +1,30 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Wi-Fi icnss2 / qca_cld3_wlan & PNO Configuration
+# Target : Xiaomi POCO C40 (frost / JLQ JR510, WCN39x0 qca_cld3_wlan.ko)
+# ==============================================================================
+
+# Primary WLAN & Wi-Fi Direct interfaces
+wifi.interface=wlan0
+wifi.direct.interface=p2p0
+
+# Hardware scheduled scan (start_sched_scan / 16 SSIDs) & screen-off PNO interval
+# Reduces redundant wpa_supplicant wakeups while hardware PNO handles screen-off roam
+wifi.supplicant_scan_interval=180
+persist.sys.wifi.pno_enable=1
+persist.vendor.wifi.sched_scan=1
+ro.vendor.wifi.background_scan_support=true
+
+# Dynamic regulatory channel list (equivalent to ro.wifi.channels=""; empty value
+# prevents literal quote parsing bugs in Android WifiService channel tokenizers)
+ro.wifi.channels=
+
+# qca_cld3_wlan low-latency active mode + balanced BMPS idle power saving
+# Keeps ping jitter low in games/VoIP while preserving 6000 mAh screen-off standby
+persist.wifi.low_latency_mode=1
+persist.vendor.wlan.gEnableBmps=1
+persist.vendor.wlan.enable_ito=1
+persist.sys.oplus.wifi.low_latency=1
+persist.sys.oplus.wlan.sla.enable=1
+
+# Initial TCP receive window tuned for 802.11ac + LTE Cat.4 links
+net.tcp.default_init_rwnd=60

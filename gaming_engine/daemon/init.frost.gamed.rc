@@ -1,0 +1,41 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Hardware-Level Gaming & Touch Boost Init RC
+# Target : Xiaomi POCO C40 (frost / JLQ JR510, Mali-G52 MC1, Novatek nt36xxx)
+# Service: frost_gamed (/system/bin/frost-gamed.sh)
+# ==============================================================================
+
+on post-fs-data
+    mkdir /data/adb/frost_gamed 0755 root system
+
+on property:sys.boot_completed=1 && property:persist.frost.gamed.enable=1
+    start frost_gamed
+
+on property:sys.boot_completed=1 && property:persist.frost.gamed.enable=0
+    stop frost_gamed
+    start frost_gamed_restore
+
+on property:sys.boot_completed=1 && property:persist.frost.profile=gaming && property:persist.frost.gamed.enable=1
+    start frost_gamed
+
+on property:sys.boot_completed=1 && property:persist.frost.profile=fly && property:persist.frost.gamed.enable=1
+    start frost_gamed
+
+on property:sys.boot_completed=1 && property:persist.frost.profile=balanced && property:persist.frost.gamed.enable=1
+    start frost_gamed
+
+service frost_gamed /system/bin/sh /system/bin/frost-gamed.sh --daemon
+    class late_start
+    user root
+    group root system readproc
+    priority 5
+    oom_score_adj -500
+    disabled
+    seclabel u:r:init:s0
+
+service frost_gamed_restore /system/bin/sh /system/bin/frost-gamed.sh --restore
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:init:s0

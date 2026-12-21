@@ -1,0 +1,36 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — KABI-Safe 4GB Performance & Network Fragment
+# Target : Xiaomi POCO C40 (frost / JLQ JR510, 4GB LPDDR4x RAM, 64GB eMMC 5.1)
+# Safety : Never alters task_struct, mm_struct, device, sk_buff, or spinlock
+#          layouts consumed by stock mali_kbase.ko / qca_cld3_wlan.ko.
+# ==============================================================================
+
+# TCP BBR congestion control as system default
+CONFIG_TCP_CONG_ADVANCED=y
+CONFIG_TCP_CONG_BBR=y
+# CONFIG_DEFAULT_CUBIC is not set
+# CONFIG_DEFAULT_RENO is not set
+CONFIG_DEFAULT_BBR=y
+CONFIG_DEFAULT_TCP_CONG="bbr"
+
+# Fair Queue (FQ) packet scheduler for BBR pacing + FQ_CODEL AQM
+CONFIG_NET_SCHED=y
+CONFIG_NET_SCH_FQ=y
+CONFIG_NET_SCH_FQ_CODEL=y
+CONFIG_NET_SCH_DEFAULT=y
+# CONFIG_DEFAULT_PFIFO_FAST is not set
+# CONFIG_DEFAULT_FQ_CODEL is not set
+CONFIG_DEFAULT_FQ=y
+CONFIG_DEFAULT_NET_SCH="fq"
+
+# ZRAM & crypto compression backends for 4GB RAM tuning (LZ4 default + LZ4HC/ZSTD)
+CONFIG_ZRAM=y
+CONFIG_ZRAM_WRITEBACK=y
+CONFIG_CRYPTO_LZ4=y
+CONFIG_CRYPTO_LZ4HC=y
+CONFIG_CRYPTO_ZSTD=y
+CONFIG_LZ4_COMPRESS=y
+CONFIG_LZ4HC_COMPRESS=y
+CONFIG_LZ4_DECOMPRESS=y
+CONFIG_ZSTD_COMPRESS=y
+CONFIG_ZSTD_DECOMPRESS=y

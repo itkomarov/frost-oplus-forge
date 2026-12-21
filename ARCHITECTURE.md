@@ -23,7 +23,11 @@
    - `kitchen/port_oplus.py --stock-dir <dir> --donor-dir <dir> --staging-dir <dir> --hal-dir <out/hal_pack> --profile <name>`
    - `patches/smali/patch_framework.py --staging-dir <dir> --work-dir <dir>`
    - `tuning/apply_tuning.py --staging-dir <dir> --profile 4gb`
+   - `media_dsp/inject_media_dsp.py --staging-dir <dir> --profile <name>`
+   - `connectivity/inject_connectivity.py --staging-dir <dir> --profile <name>`
    - `customizations/inject_customizations.py --staging-dir <dir> --profile <name>`
+   - `themes_and_ui/inject_ui_pack.py --staging-dir <dir> --profile <name>`
+   - `tools/frost_tui.py` (interactive Russian VDS SSH dashboard), `tools/verify_donor.py`, `tools/bench_frost_adb.py`
    - `kitchen/repack_images.sh --staging-dir <dir> --out-dir <out>` -> outputs `out/system.img` (sparse, 4M chunk friendly)
    - `flasher/vbmeta/make_vbmeta.py --out <out/vbmeta.img>`
    - `flasher/package_release.py --out-dir <out> --dist-dir <dist> --profile <name>`

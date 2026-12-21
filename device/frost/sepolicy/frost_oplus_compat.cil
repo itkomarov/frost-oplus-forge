@@ -1,0 +1,62 @@
+;; =============================================================================
+;; POCO C40 (frost / JLQ JR510) SELinux CIL Compatibility Policy (VNDK 30)
+;; Permits Android 12 init & frost_init_shell helper domain to:
+;;   1. Create /mnt/vendor/my_* mountpoints and bind-mount flattened Oplus
+;;      partitions (/my_product, /my_stock, /my_heytap, /my_region, /my_bigball,
+;;      /my_manifest, /my_carrier, /my_company, /my_engineering) on stock super.
+;;   2. Mount tmpfs at /mnt/frost_hal, relabel staged sensor & Bluetooth XML
+;;      files to vendor_file / vendor_configs_file, and bind-mount over /vendor.
+;;   3. Check 11-bit LCD max_brightness sysfs and invoke PackageManager for
+;;      verified vendor CneApp INTERACT_ACROSS_USERS permission grant.
+;; Uses strictly public AOSP platform types compatible with VNDK 30 secilc.
+;; =============================================================================
+
+(type frost_init_shell)
+(roletype r frost_init_shell)
+(typeattributeset domain (frost_init_shell))
+(typeattributeset coredomain (frost_init_shell))
+(typeattributeset mlstrustedsubject (frost_init_shell))
+(permissive frost_init_shell)
+
+;; Allow init to create /mnt/vendor/my_* and bind-mount flattened Oplus trees
+(allow init mnt_vendor_file (dir (create getattr setattr read open search write add_name remove_name mounton)))
+(allow init system_file (dir (getattr read open search mounton)))
+(allow init rootfs (dir (getattr read open search mounton)))
+
+;; Allow init to mount tmpfs (/mnt/frost_hal) and bind-mount onto /vendor targets
+(allow init tmpfs (filesystem (mount remount unmount getattr)))
+(allow init tmpfs (dir (create getattr setattr read open search write add_name remove_name mounton)))
+(allow init vendor_file (file (getattr read open mounton)))
+(allow init vendor_configs_file (file (getattr read open mounton)))
+
+;; Domain transition from init into frost_init_shell for frost-*.sh scripts
+(allow init frost_init_shell (process (transition siginh rlimitinh noatsecure)))
+(allow frost_init_shell shell_exec (file (getattr read open execute execute_no_trans map entrypoint)))
+(allow frost_init_shell system_file (file (getattr read open execute execute_no_trans map entrypoint)))
+(allow frost_init_shell toolbox_exec (file (getattr read open execute execute_no_trans map)))
+(allow frost_init_shell frost_init_shell (capability (chown dac_override dac_read_search fowner fsetid sys_admin)))
+(allow frost_init_shell frost_init_shell (process (fork sigchld sigkill sigstop signull signal getsched setsched)))
+
+;; Allow frost_init_shell to stage /mnt/frost_hal tmpfs, chcon, and bind-mount
+(allow frost_init_shell tmpfs (filesystem (mount remount unmount getattr)))
+(allow frost_init_shell tmpfs (dir (create getattr setattr read open search write add_name remove_name mounton)))
+(allow frost_init_shell tmpfs (file (create getattr setattr read write open append unlink rename relabelfrom)))
+(allow frost_init_shell mnt_vendor_file (dir (create getattr setattr read open search write add_name remove_name mounton)))
+(allow frost_init_shell vendor_file (dir (getattr read open search)))
+(allow frost_init_shell vendor_file (file (getattr setattr read open relabelto mounton)))
+(allow frost_init_shell vendor_configs_file (dir (getattr read open search)))
+(allow frost_init_shell vendor_configs_file (file (getattr setattr read open relabelto mounton)))
+
+;; Sysfs backlight probe, /proc/mounts inspection, init ctl.restart, and pm grant
+(allow frost_init_shell sysfs (dir (getattr read open search)))
+(allow frost_init_shell sysfs (file (getattr read open)))
+(allow frost_init_shell sysfs_leds (dir (getattr read open search)))
+(allow frost_init_shell sysfs_leds (file (getattr read open)))
+(allow frost_init_shell sysfs_leds (lnk_file (getattr read)))
+(allow frost_init_shell proc (file (getattr read open)))
+(allow frost_init_shell property_socket (sock_file (write)))
+(allow frost_init_shell init (unix_stream_socket (connectto)))
+(allow frost_init_shell servicemanager (binder (call transfer)))
+(allow frost_init_shell system_server (binder (call transfer)))
+(allow system_server frost_init_shell (binder (call transfer)))
+(allow system_server frost_init_shell (fd (use)))

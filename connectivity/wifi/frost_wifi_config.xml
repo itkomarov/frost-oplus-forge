@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The frost qca_cld3_wlan driver advertises start_sched_scan and 16 scheduled SSIDs.
+         Enabling background scan support allows wificond to offload disconnected PNO
+         to hardware when the screen is off without CPU wakeups. -->
+    <bool name="config_wifi_background_scan_support">true</bool>
+</resources>

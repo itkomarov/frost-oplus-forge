@@ -1,0 +1,92 @@
+# ==============================================================================
+# POCO C40 (frost / JLQ JR510) Hardware & Vendor HAL Fixes
+# Target Vendor: MIUI 13 Android 11 (VNDK 30) V13.0.17.0.RGFRUXM
+# ==============================================================================
+
+on early-init
+    # Force asynchronous non-blocking FunctionFS on JLQ JR510 DWC2 USB controller
+    # to prevent synchronous FunctionFS usercopy slab overrun / kernel panic.
+    setprop sys.usb.ffs.aio_compat false
+    setprop persist.adb.nonblocking_ffs true
+
+on post-fs
+    setprop sys.usb.ffs.aio_compat false
+    setprop persist.adb.nonblocking_ffs true
+
+on post-fs-data
+    setprop sys.usb.ffs.aio_compat false
+    setprop persist.adb.nonblocking_ffs true
+    # Disable persistent disk logd writers before vendor logging triggers fire.
+    setprop logd.logpersistd.enable false
+    setprop persist.vendor.tcpdump.enable 0
+    setprop vendor.tcpdump.enable 0
+    # Bind-mount fixed libhubconnection.so (flush wakelock fix) and AOSP Bluetooth
+    # audio policy XML over stock /vendor before system_server / audio policy init.
+    exec_start frost_early_hal
+
+on property:ro.persistent_properties.ready=true
+    # Reinforce non-blocking ADB FunctionFS once /data/property overrides load.
+    setprop sys.usb.ffs.aio_compat false
+    setprop persist.adb.nonblocking_ffs true
+    # Configure 11-bit panel backlight ceiling (2047) when frost LCD sysfs reports 2047.
+    exec u:r:frost_init_shell:s0 root root -- /system/bin/sh -c "grep -qx 2047 /sys/class/leds/lcd-backlight/max_brightness && setprop persist.sys.qcom-brightness 2047 || true"
+
+on property:sys.user.0.ce_available=true
+    # Stop stock Xiaomi/JLQ/QTI continuous packet capture & disk logcat services
+    # that hammer eMMC 5.1 I/O and burn Cortex-A55 CPU cycles in the background.
+    setprop logd.logpersistd.enable false
+    setprop persist.logd.logpersistd ""
+    setprop logd.logpersistd ""
+    setprop persist.vendor.tcpdump.enable 0
+    setprop vendor.tcpdump.enable 0
+    stop vendor.tcpdump
+    stop tcpdump
+    stop logcatd
+    stop logcat
+    stop vendor.logcat
+    stop vendor.filelogcat
+    stop vendor.kernel_log
+    stop vendor.modem_log
+    stop vendor.diag_mdlog
+    stop mobile_log_d
+    stop chargelogcat
+
+on property:sys.boot_completed=1
+    # Re-assert USB FunctionFS safety and ensure vendor debug/tcpdump daemons stay dead.
+    setprop sys.usb.ffs.aio_compat false
+    setprop persist.adb.nonblocking_ffs true
+    setprop logd.logpersistd.enable false
+    setprop persist.logd.logpersistd ""
+    setprop logd.logpersistd ""
+    setprop persist.vendor.tcpdump.enable 0
+    setprop vendor.tcpdump.enable 0
+    stop vendor.tcpdump
+    stop tcpdump
+    stop logcatd
+    stop logcat
+    stop vendor.logcat
+    stop vendor.filelogcat
+    stop vendor.kernel_log
+    stop vendor.modem_log
+    stop vendor.diag_mdlog
+    stop mobile_log_d
+    stop chargelogcat
+    # Safely grant INTERACT_ACROSS_USERS to verified stock vendor CneApp.apk
+    # and disable crashing vendor telemetry broadcast receivers.
+    start frost_cne_grant
+
+service frost_early_hal /system/bin/frost-early-hal.sh
+    class core
+    user root
+    group root system shell
+    disabled
+    oneshot
+    seclabel u:r:frost_init_shell:s0
+
+service frost_cne_grant /system/bin/frost-cne-grant.sh
+    class late_start
+    user root
+    group root system shell
+    disabled
+    oneshot
+    seclabel u:r:frost_init_shell:s0

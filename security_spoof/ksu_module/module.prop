@@ -1,0 +1,6 @@
+id=frost_stealth_guard
+name=Frost Stealth Guard (SUSFS v2.4.0 + Verified Boot Green)
+version=v2.4.0-frost
+versionCode=20400
+author=FrostForge Team
+description=POCO C40 (frost / JLQ JR510) KernelSU-Next stealth companion: SUSFS v2.4.0 uname/cmdline/mount/path cloaking + Verified Boot Green & Play Integrity profile alignment for Mir Pay, Sber, T-Bank, Gosuslugi, and games.

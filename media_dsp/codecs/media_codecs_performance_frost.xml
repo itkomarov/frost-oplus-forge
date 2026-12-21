@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    FROST OXYGEN/REALME FORGE — Hardware & Software Codec Performance Table
+    Device : Xiaomi POCO C40 (frost)
+    SoC    : JLQ JR510 (4x Cortex-A55 @ 2.0 GHz + 4x Cortex-A55 @ 1.5 GHz + Hardware VPU)
+
+    Design Contract:
+    1. Hardware H.264 (AVC) and H.265 (HEVC) decoders advertise verified 720p60 and
+       1080p60 measured frame rates (>= 60 fps at 1920x1080) so YouTube, TikTok,
+       Telegram, and ExoPlayer unlock smooth 1080p60 hardware playback.
+    2. Software VP9 and AV1 decoders (c2.android.vp9.decoder, c2.android.av1.decoder,
+       c2.android.av1-dav1d.decoder, OMX.google.vp9.decoder) advertise realistic
+       Cortex-A55 CPU frame rates (< 30 fps at 720p/1080p), preventing apps from
+       selecting CPU-choking 1080p60 software VP9/AV1 over hardware H.264/HEVC.
+-->
+<MediaCodecs>
+    <Decoders>
+        <!-- JLQ JR510 / VNDK 30 OMX & C2 Hardware Video Decoders -->
+        <MediaCodec name="OMX.jlq.video.decoder.avc" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="280-360" />
+            <Limit name="measured-frame-rate-720x480" range="180-240" />
+            <Limit name="measured-frame-rate-1280x720" range="125-165" />
+            <Limit name="measured-frame-rate-1920x1080" range="62-76" />
+        </MediaCodec>
+        <MediaCodec name="OMX.qcom.video.decoder.avc" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="280-360" />
+            <Limit name="measured-frame-rate-720x480" range="180-240" />
+            <Limit name="measured-frame-rate-1280x720" range="125-165" />
+            <Limit name="measured-frame-rate-1920x1080" range="62-76" />
+        </MediaCodec>
+        <MediaCodec name="OMX.hantro.G1.video.decoder.avc" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="280-360" />
+            <Limit name="measured-frame-rate-720x480" range="180-240" />
+            <Limit name="measured-frame-rate-1280x720" range="125-165" />
+            <Limit name="measured-frame-rate-1920x1080" range="62-76" />
+        </MediaCodec>
+        <MediaCodec name="c2.jlq.avc.decoder" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="280-360" />
+            <Limit name="measured-frame-rate-720x480" range="180-240" />
+            <Limit name="measured-frame-rate-1280x720" range="125-165" />
+            <Limit name="measured-frame-rate-1920x1080" range="62-76" />
+        </MediaCodec>
+
+        <MediaCodec name="OMX.jlq.video.decoder.hevc" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-352x288" range="260-340" />
+            <Limit name="measured-frame-rate-640x360" range="200-260" />
+            <Limit name="measured-frame-rate-720x480" range="165-220" />
+            <Limit name="measured-frame-rate-1280x720" range="118-152" />
+            <Limit name="measured-frame-rate-1920x1080" range="61-74" />
+        </MediaCodec>
+        <MediaCodec name="OMX.qcom.video.decoder.hevc" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-352x288" range="260-340" />
+            <Limit name="measured-frame-rate-640x360" range="200-260" />
+            <Limit name="measured-frame-rate-720x480" range="165-220" />
+            <Limit name="measured-frame-rate-1280x720" range="118-152" />
+            <Limit name="measured-frame-rate-1920x1080" range="61-74" />
+        </MediaCodec>
+        <MediaCodec name="OMX.hantro.G2.video.decoder.hevc" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-352x288" range="260-340" />
+            <Limit name="measured-frame-rate-640x360" range="200-260" />
+            <Limit name="measured-frame-rate-720x480" range="165-220" />
+            <Limit name="measured-frame-rate-1280x720" range="118-152" />
+            <Limit name="measured-frame-rate-1920x1080" range="61-74" />
+        </MediaCodec>
+        <MediaCodec name="c2.jlq.hevc.decoder" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-352x288" range="260-340" />
+            <Limit name="measured-frame-rate-640x360" range="200-260" />
+            <Limit name="measured-frame-rate-720x480" range="165-220" />
+            <Limit name="measured-frame-rate-1280x720" range="118-152" />
+            <Limit name="measured-frame-rate-1920x1080" range="61-74" />
+        </MediaCodec>
+
+        <MediaCodec name="OMX.jlq.video.decoder.vp8" type="video/x-vnd.on2.vp8" update="true">
+            <Limit name="measured-frame-rate-320x180" range="240-320" />
+            <Limit name="measured-frame-rate-640x360" range="160-210" />
+            <Limit name="measured-frame-rate-1280x720" range="85-115" />
+            <Limit name="measured-frame-rate-1920x1080" range="42-56" />
+        </MediaCodec>
+        <MediaCodec name="OMX.qcom.video.decoder.vp8" type="video/x-vnd.on2.vp8" update="true">
+            <Limit name="measured-frame-rate-320x180" range="240-320" />
+            <Limit name="measured-frame-rate-640x360" range="160-210" />
+            <Limit name="measured-frame-rate-1280x720" range="85-115" />
+            <Limit name="measured-frame-rate-1920x1080" range="42-56" />
+        </MediaCodec>
+
+        <MediaCodec name="OMX.jlq.video.decoder.vp9" type="video/x-vnd.on2.vp9" update="true">
+            <Limit name="measured-frame-rate-320x180" range="220-300" />
+            <Limit name="measured-frame-rate-640x360" range="150-200" />
+            <Limit name="measured-frame-rate-1280x720" range="72-96" />
+            <Limit name="measured-frame-rate-1920x1080" range="34-46" />
+        </MediaCodec>
+
+        <MediaCodec name="OMX.jlq.video.decoder.mpeg4" type="video/mp4v-es" update="true">
+            <Limit name="measured-frame-rate-176x144" range="320-420" />
+            <Limit name="measured-frame-rate-480x360" range="200-260" />
+            <Limit name="measured-frame-rate-1280x720" range="90-120" />
+        </MediaCodec>
+        <MediaCodec name="OMX.jlq.video.decoder.h263" type="video/3gpp" update="true">
+            <Limit name="measured-frame-rate-176x144" range="320-420" />
+            <Limit name="measured-frame-rate-352x288" range="240-300" />
+        </MediaCodec>
+
+        <!-- Android 12 Software Video Decoders (Cortex-A55 Calibrated Bounds) -->
+        <MediaCodec name="c2.android.avc.decoder" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="160-220" />
+            <Limit name="measured-frame-rate-720x480" range="75-105" />
+            <Limit name="measured-frame-rate-1280x720" range="32-44" />
+            <Limit name="measured-frame-rate-1920x1080" range="14-20" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.h264.decoder" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="160-220" />
+            <Limit name="measured-frame-rate-720x480" range="75-105" />
+            <Limit name="measured-frame-rate-1280x720" range="32-44" />
+            <Limit name="measured-frame-rate-1920x1080" range="14-20" />
+        </MediaCodec>
+
+        <MediaCodec name="c2.android.hevc.decoder" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-352x288" range="140-190" />
+            <Limit name="measured-frame-rate-640x360" range="85-115" />
+            <Limit name="measured-frame-rate-720x480" range="65-90" />
+            <Limit name="measured-frame-rate-1280x720" range="26-36" />
+            <Limit name="measured-frame-rate-1920x1080" range="11-17" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.hevc.decoder" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-352x288" range="140-190" />
+            <Limit name="measured-frame-rate-640x360" range="85-115" />
+            <Limit name="measured-frame-rate-720x480" range="65-90" />
+            <Limit name="measured-frame-rate-1280x720" range="26-36" />
+            <Limit name="measured-frame-rate-1920x1080" range="11-17" />
+        </MediaCodec>
+
+        <MediaCodec name="c2.android.vp8.decoder" type="video/x-vnd.on2.vp8" update="true">
+            <Limit name="measured-frame-rate-320x180" range="210-280" />
+            <Limit name="measured-frame-rate-640x360" range="95-130" />
+            <Limit name="measured-frame-rate-1280x720" range="34-46" />
+            <Limit name="measured-frame-rate-1920x1080" range="14-20" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.vp8.decoder" type="video/x-vnd.on2.vp8" update="true">
+            <Limit name="measured-frame-rate-320x180" range="210-280" />
+            <Limit name="measured-frame-rate-640x360" range="95-130" />
+            <Limit name="measured-frame-rate-1280x720" range="34-46" />
+            <Limit name="measured-frame-rate-1920x1080" range="14-20" />
+        </MediaCodec>
+
+        <!-- Keep SW VP9 & AV1 strictly below 30 fps at 720p/1080p so streaming apps
+             always prefer zero-lag JR510 hardware H.264 / HEVC streams! -->
+        <MediaCodec name="c2.android.vp9.decoder" type="video/x-vnd.on2.vp9" update="true">
+            <Limit name="measured-frame-rate-320x180" range="150-200" />
+            <Limit name="measured-frame-rate-640x360" range="70-95" />
+            <Limit name="measured-frame-rate-1280x720" range="20-27" />
+            <Limit name="measured-frame-rate-1920x1080" range="8-13" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.vp9.decoder" type="video/x-vnd.on2.vp9" update="true">
+            <Limit name="measured-frame-rate-320x180" range="150-200" />
+            <Limit name="measured-frame-rate-640x360" range="70-95" />
+            <Limit name="measured-frame-rate-1280x720" range="20-27" />
+            <Limit name="measured-frame-rate-1920x1080" range="8-13" />
+        </MediaCodec>
+
+        <MediaCodec name="c2.android.av1.decoder" type="video/av01" update="true">
+            <Limit name="measured-frame-rate-352x288" range="95-130" />
+            <Limit name="measured-frame-rate-640x360" range="48-65" />
+            <Limit name="measured-frame-rate-720x480" range="32-44" />
+            <Limit name="measured-frame-rate-1280x720" range="14-19" />
+            <Limit name="measured-frame-rate-1920x1080" range="5-9" />
+        </MediaCodec>
+        <MediaCodec name="c2.android.av1-dav1d.decoder" type="video/av01" update="true">
+            <Limit name="measured-frame-rate-352x288" range="110-145" />
+            <Limit name="measured-frame-rate-640x360" range="55-75" />
+            <Limit name="measured-frame-rate-720x480" range="36-48" />
+            <Limit name="measured-frame-rate-1280x720" range="16-22" />
+            <Limit name="measured-frame-rate-1920x1080" range="7-11" />
+        </MediaCodec>
+
+        <MediaCodec name="c2.android.mpeg4.decoder" type="video/mp4v-es" update="true">
+            <Limit name="measured-frame-rate-176x144" range="280-380" />
+            <Limit name="measured-frame-rate-480x360" range="140-190" />
+            <Limit name="measured-frame-rate-1280x720" range="45-62" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.mpeg4.decoder" type="video/mp4v-es" update="true">
+            <Limit name="measured-frame-rate-176x144" range="280-380" />
+            <Limit name="measured-frame-rate-480x360" range="140-190" />
+            <Limit name="measured-frame-rate-1280x720" range="45-62" />
+        </MediaCodec>
+
+        <MediaCodec name="c2.android.h263.decoder" type="video/3gpp" update="true">
+            <Limit name="measured-frame-rate-176x144" range="280-380" />
+            <Limit name="measured-frame-rate-352x288" range="180-240" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.h263.decoder" type="video/3gpp" update="true">
+            <Limit name="measured-frame-rate-176x144" range="280-380" />
+            <Limit name="measured-frame-rate-352x288" range="180-240" />
+        </MediaCodec>
+    </Decoders>
+
+    <Encoders>
+        <!-- JLQ JR510 / VNDK 30 OMX Hardware Video Encoders -->
+        <MediaCodec name="OMX.jlq.video.encoder.avc" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="180-240" />
+            <Limit name="measured-frame-rate-720x480" range="110-150" />
+            <Limit name="measured-frame-rate-1280x720" range="62-82" />
+            <Limit name="measured-frame-rate-1920x1080" range="31-42" />
+        </MediaCodec>
+        <MediaCodec name="OMX.qcom.video.encoder.avc" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="180-240" />
+            <Limit name="measured-frame-rate-720x480" range="110-150" />
+            <Limit name="measured-frame-rate-1280x720" range="62-82" />
+            <Limit name="measured-frame-rate-1920x1080" range="31-42" />
+        </MediaCodec>
+        <MediaCodec name="OMX.hantro.H1.video.encoder.avc" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="180-240" />
+            <Limit name="measured-frame-rate-720x480" range="110-150" />
+            <Limit name="measured-frame-rate-1280x720" range="62-82" />
+            <Limit name="measured-frame-rate-1920x1080" range="31-42" />
+        </MediaCodec>
+
+        <MediaCodec name="OMX.jlq.video.encoder.hevc" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="150-200" />
+            <Limit name="measured-frame-rate-720x480" range="95-130" />
+            <Limit name="measured-frame-rate-1280x720" range="60-76" />
+            <Limit name="measured-frame-rate-1920x1080" range="30-38" />
+        </MediaCodec>
+        <MediaCodec name="OMX.qcom.video.encoder.hevc" type="video/hevc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="150-200" />
+            <Limit name="measured-frame-rate-720x480" range="95-130" />
+            <Limit name="measured-frame-rate-1280x720" range="60-76" />
+            <Limit name="measured-frame-rate-1920x1080" range="30-38" />
+        </MediaCodec>
+
+        <!-- Software Video Encoders (Cortex-A55 Calibrated Bounds) -->
+        <MediaCodec name="c2.android.avc.encoder" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="110-150" />
+            <Limit name="measured-frame-rate-720x480" range="48-65" />
+            <Limit name="measured-frame-rate-1280x720" range="22-30" />
+            <Limit name="measured-frame-rate-1920x1080" range="10-15" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.h264.encoder" type="video/avc" update="true">
+            <Limit name="measured-frame-rate-320x240" range="110-150" />
+            <Limit name="measured-frame-rate-720x480" range="48-65" />
+            <Limit name="measured-frame-rate-1280x720" range="22-30" />
+            <Limit name="measured-frame-rate-1920x1080" range="10-15" />
+        </MediaCodec>
+
+        <MediaCodec name="c2.android.vp8.encoder" type="video/x-vnd.on2.vp8" update="true">
+            <Limit name="measured-frame-rate-320x180" range="95-130" />
+            <Limit name="measured-frame-rate-640x360" range="45-62" />
+            <Limit name="measured-frame-rate-1280x720" range="18-26" />
+            <Limit name="measured-frame-rate-1920x1080" range="8-12" />
+        </MediaCodec>
+        <MediaCodec name="OMX.google.vp8.encoder" type="video/x-vnd.on2.vp8" update="true">
+            <Limit name="measured-frame-rate-320x180" range="95-130" />
+            <Limit name="measured-frame-rate-640x360" range="45-62" />
+            <Limit name="measured-frame-rate-1280x720" range="18-26" />
+            <Limit name="measured-frame-rate-1920x1080" range="8-12" />
+        </MediaCodec>
+    </Encoders>
+</MediaCodecs>

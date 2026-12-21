@@ -1,0 +1,8 @@
+id=frost_control_center
+name=Frost Control Center (POCO C40 / JR510)
+version=v2.4.0-frost
+versionCode=240
+author=Frost Oxygen/Realme Forge
+description=Cyber/HyperOS+Realme WebUI Dashboard for POCO C40 (frost, 6000mAh, JLQ JR510 + Mali-G52): 1-Tap Eco/Smooth/FLY/HYPER Profiles, 90/120 FPS Game Unlocker, Live lz4 ZRAM Resizer, sgm4154x Charge Boost & FSTRIM.
+webui=true
+action=true

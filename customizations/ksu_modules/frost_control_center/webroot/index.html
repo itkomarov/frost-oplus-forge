@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Frost Control Center — POCO C40</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Cyber Header -->
+    <header class="hero-header">
+      <div class="brand-row">
+        <div>
+          <div class="eyebrow">FROST OXYGEN / REALME FORGE</div>
+          <h1 class="hero-title">FROST CONTROL CENTER</h1>
+          <p class="hero-sub" id="device-subtitle">POCO C40 (frost) • JLQ JR510 • 6000 mAh</p>
+        </div>
+        <div class="bridge-badge" id="bridge-badge">INIT...</div>
+      </div>
+      <div class="kernel-strip">
+        <span class="strip-label">KERNEL</span>
+        <span class="strip-val" id="kernel-version">5.4.242-frost-ksu-susfs</span>
+        <button class="icon-btn" id="btn-refresh" type="button" title="Refresh Telemetry">SYNC</button>
+      </div>
+    </header>
+
+    <!-- Live Hardware Monitor Grid -->
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>LIVE HARDWARE TELEMETRY</h2>
+        <span class="section-meta" id="gov-badge">schedutil</span>
+      </div>
+      <div class="telemetry-grid">
+        <!-- JR510 CPU Card -->
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="metric-name">JLQ JR510 CPU</span>
+            <span class="metric-tag">4+4 Cortex-A55</span>
+          </div>
+          <div class="dual-freq">
+            <div class="freq-row">
+              <span>BIG (A55x4)</span>
+              <strong id="cpu-big-val">1651 / 2016 MHz</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill cyan" id="cpu-big-bar" style="width: 82%"></div></div>
+            <div class="freq-row">
+              <span>LIT (A55x4)</span>
+              <strong id="cpu-lit-val">1305 / 1516 MHz</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill teal" id="cpu-lit-bar" style="width: 86%"></div></div>
+          </div>
+        </article>
+
+        <!-- Mali-G52 GPU Card -->
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="metric-name">MALI-G52 MC1</span>
+            <span class="metric-tag" id="gpu-freq-val">650 MHz</span>
+          </div>
+          <div class="big-stat">
+            <span id="gpu-load-val">14%</span>
+            <small>Bifrost Load (Zero-Blur Fast Tint)</small>
+          </div>
+          <div class="bar-track"><div class="bar-fill gold" id="gpu-load-bar" style="width: 14%"></div></div>
+        </article>
+
+        <!-- LPDDR4x RAM & ZRAM Card -->
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="metric-name">RAM &amp; LZ4 ZRAM</span>
+            <span class="metric-tag" id="zram-algo-badge">lz4</span>
+          </div>
+          <div class="dual-freq">
+            <div class="freq-row">
+              <span>LPDDR4X</span>
+              <strong id="ram-usage-val">1920 / 3840 MB</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill cyan" id="ram-usage-bar" style="width: 50%"></div></div>
+            <div class="freq-row">
+              <span>ZRAM SWAP</span>
+              <strong id="zram-usage-val">512 / 2560 MB</strong>
+            </div>
+            <div class="bar-track"><div class="bar-fill violet" id="zram-usage-bar" style="width: 20%"></div></div>
+          </div>
+        </article>
+
+        <!-- 6000 mAh Battery & sgm4154x Card -->
+        <article class="metric-card">
+          <div class="metric-top">
+            <span class="metric-name">6000 mAh CELL</span>
+            <span class="metric-tag" id="batt-status-val">Discharging</span>
+          </div>
+          <div class="batt-stats-row">
+            <div>
+              <div class="batt-pct" id="batt-pct-val">85%</div>
+              <small id="batt-volt-val">4120 mV</small>
+            </div>
+            <div class="batt-right">
+              <div class="temp-pill" id="batt-temp-val">32.5°C</div>
+              <div class="curr-val" id="batt-curr-val">-240 mA</div>
+            </div>
+          </div>
+          <div class="bar-track"><div class="bar-fill emerald" id="batt-pct-bar" style="width: 85%"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 1-Tap Performance Profiles -->
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>PERFORMANCE PROFILES</h2>
+        <span class="section-meta">1-TAP LIVE SWITCH</span>
+      </div>
+      <div class="profile-grid" id="profile-grid">
+        <button class="profile-card" data-profile="eco" type="button">
+          <div class="prof-indicator emerald-dot"></div>
+          <div class="prof-title">Eco Battery</div>
+          <div class="prof-desc">6000 mAh marathon • Capped 1.34 GHz • Ultra-cool idle</div>
+        </button>
+        <button class="profile-card active" data-profile="daily" type="button">
+          <div class="prof-indicator cyan-dot"></div>
+          <div class="prof-title">Daily Smooth</div>
+          <div class="prof-desc">Balanced 60 FPS • 500us schedutil • uclamp 15%</div>
+        </button>
+        <button class="profile-card" data-profile="fly" type="button">
+          <div class="prof-indicator gold-dot"></div>
+          <div class="prof-title">FLY MODE</div>
+          <div class="prof-desc">Instant touch &amp; app launch • 0.5x anim • uclamp 30%</div>
+        </button>
+        <button class="profile-card" data-profile="hyper" type="button">
+          <div class="prof-indicator crimson-dot"></div>
+          <div class="prof-title">HYPER GAMING</div>
+          <div class="prof-desc">Locked 2.01 GHz + Mali-G52 Max OPP + Cache Flush</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Game 90/120 FPS Unlocker -->
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>GAME 90 / 120 FPS UNLOCKER</h2>
+        <span class="section-meta">PUBG • STANDOFF 2 • CODM • MLBB</span>
+      </div>
+      <p class="helper-copy">Spoofs runtime device props via KernelSU <code>resetprop</code> to unlock high-FPS graphics menus without modifying <code>/vendor</code>.</p>
+      <div class="segmented-row" id="fps-selector">
+        <button class="seg-btn active" data-fps="off" type="button">Stock (POCO C40)</button>
+        <button class="seg-btn" data-fps="90" type="button">90 FPS (IN2023)</button>
+        <button class="seg-btn" data-fps="120" type="button">120 FPS (ROG 6)</button>
+      </div>
+    </section>
+
+    <!-- ZRAM Live Resizer -->
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>ZRAM LIVE RESIZER (LZ4)</h2>
+        <span class="section-meta">4GB LPDDR4X TUNED</span>
+      </div>
+      <p class="helper-copy">Rebuilds <code>/dev/block/zram0</code> live using single-pass <code>lz4</code> compression for maximum multitasking headroom on Cortex-A55.</p>
+      <div class="segmented-row" id="zram-selector">
+        <button class="seg-btn" data-zram="2.0" type="button">2.0 GB lz4</button>
+        <button class="seg-btn active" data-zram="2.5" type="button">2.5 GB lz4</button>
+        <button class="seg-btn" data-zram="3.0" type="button">3.0 GB lz4</button>
+      </div>
+    </section>
+
+    <!-- sgm4154x Charger & Storage Maintenance -->
+    <section class="panel-section">
+      <div class="section-head">
+        <h2>CHARGER &amp; EMMC MAINTENANCE</h2>
+        <span class="section-meta">SGM4154X + FSTRIM</span>
+      </div>
+      <div class="dual-actions">
+        <div class="action-box">
+          <div class="action-box-title">Charging Current Boost</div>
+          <div class="action-box-sub">sgm4154x 18W (3.0A) boost or 80% health limit</div>
+          <div class="segmented-row" id="charge-selector">
+            <button class="seg-btn active" data-charge="normal" type="button">Safe 2.0A</button>
+            <button class="seg-btn" data-charge="boost" type="button">Boost 3.0A</button>
+            <button class="seg-btn" data-charge="limit80" type="button">80% Guard</button>
+          </div>
+        </div>
+
+        <div class="action-box">
+          <div class="action-box-title">Memory &amp; eMMC 5.1 Purge</div>
+          <div class="action-box-sub">Drop clean pagecache, compact RAM &amp; run <code>fstrim /data</code></div>
+          <button class="primary-action-btn" id="btn-purge" type="button">
+            Drop Caches &amp; FSTRIM Now
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Execution Console Footer -->
+    <footer class="console-footer">
+      <div class="console-dot" id="console-dot"></div>
+      <span id="console-log">Frost Control Center ready.</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

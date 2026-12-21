@@ -1,0 +1,41 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — KernelSU-Next + SUSFS v2.4.0 + Vendor KABI Fragment
+# Target : Xiaomi POCO C40 (frost / JLQ JR510) — Linux 5.4.242
+# KABI   : Preserves binary compatibility with stock 5.4.219 vendor_boot *.ko
+#          (mali_kbase.ko, jlq_ion_heaps_dlkm.ko, qca_cld3_wlan.ko)
+# ==============================================================================
+
+# KernelSU-Next (Manual Hook required on JR510; kprobes/syscall-table hooks break)
+CONFIG_KSU=y
+CONFIG_KSU_MANUAL_HOOK=y
+# CONFIG_KSU_DEBUG is not set
+# CONFIG_KSU_DISABLE_MANAGER is not set
+# CONFIG_KSU_DISABLE_POLICY is not set
+# CONFIG_KSU_ALLOWLIST_WORKAROUND is not set
+
+# Required by prebuilt stock 5.4.219 vendor_boot *.ko modules (-ffixed-x18 / SCS)
+CONFIG_SHADOW_CALL_STACK=y
+CONFIG_SHADOW_CALL_STACK_VMAP=y
+CONFIG_MODULES=y
+CONFIG_MODULE_UNLOAD=y
+CONFIG_MODVERSIONS=y
+CONFIG_ASM_MODVERSIONS=y
+
+# Metamodule (meta-overlayfs / magic_mount) filesystem & xattr/ACL support
+CONFIG_OVERLAY_FS=y
+CONFIG_TMPFS=y
+CONFIG_TMPFS_XATTR=y
+CONFIG_TMPFS_POSIX_ACL=y
+
+# SUSFS v2.4.0 for KernelSU-Next (kernel log spam disabled for stealth & perf)
+CONFIG_KSU_SUSFS=y
+CONFIG_KSU_SUSFS_SUS_PATH=y
+CONFIG_KSU_SUSFS_SUS_MOUNT=y
+CONFIG_KSU_SUSFS_SUS_KSTAT=y
+CONFIG_KSU_SUSFS_SPOOF_UNAME=y
+# CONFIG_KSU_SUSFS_ENABLE_LOG is not set
+CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
+CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
+CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
+CONFIG_KSU_SUSFS_SUS_MAP=y
+CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER=y

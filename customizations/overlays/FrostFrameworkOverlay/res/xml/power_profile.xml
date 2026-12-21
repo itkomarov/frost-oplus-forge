@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FROST OXYGEN/REALME FORGE — POCO C40 (frost) Hardware Power Profile
+  Battery Capacity : 6000 mAh (Typical)
+  SoC Topology     : JLQ JR510 Octa-Core
+                     Cluster 0: 4x ARM Cortex-A55 @ up to 1.51 GHz (Efficiency)
+                     Cluster 1: 4x ARM Cortex-A55 @ up to 2.01 GHz (Performance)
+-->
+<device name="Android">
+    <item name="none">0</item>
+    <item name="screen.on">78</item>
+    <item name="screen.full">245</item>
+
+    <!-- CPU Cluster Core Counts (4 + 4 Octa-Core Cortex-A55) -->
+    <array name="cpu.clusters.cores">
+        <value>4</value>
+        <value>4</value>
+    </array>
+
+    <!-- Cluster 0: 4x Cortex-A55 @ 614.4 MHz .. 1516.8 MHz -->
+    <array name="cpu.core_speeds.cluster0">
+        <value>614400</value>
+        <value>864000</value>
+        <value>1056000</value>
+        <value>1305600</value>
+        <value>1516800</value>
+    </array>
+    <array name="cpu.core_power.cluster0">
+        <value>18</value>
+        <value>26</value>
+        <value>35</value>
+        <value>48</value>
+        <value>64</value>
+    </array>
+
+    <!-- Cluster 1: 4x Cortex-A55 @ 806.4 MHz .. 2016.0 MHz -->
+    <array name="cpu.core_speeds.cluster1">
+        <value>806400</value>
+        <value>1056000</value>
+        <value>1344000</value>
+        <value>1651200</value>
+        <value>1843200</value>
+        <value>2016000</value>
+    </array>
+    <array name="cpu.core_power.cluster1">
+        <value>28</value>
+        <value>39</value>
+        <value>54</value>
+        <value>76</value>
+        <value>95</value>
+        <value>118</value>
+    </array>
+
+    <!-- Idle / Suspend / Active Rail Weights (mA) -->
+    <item name="cpu.suspend">4.2</item>
+    <item name="cpu.idle">7.5</item>
+    <item name="cpu.active">14.8</item>
+    <item name="cpu.cluster_power.cluster0">3.2</item>
+    <item name="cpu.cluster_power.cluster1">4.6</item>
+
+    <!-- Memory, DSP, Camera & Peripherals -->
+    <array name="memory.bandwidths">
+        <value>22.7</value>
+    </array>
+    <item name="dsp.audio">16.5</item>
+    <item name="dsp.video">48.0</item>
+    <item name="camera.avg">390</item>
+    <item name="camera.flashlight">145</item>
+    <item name="gps.on">32</item>
+
+    <!-- QCA Wi-Fi & Bluetooth Rails -->
+    <item name="wifi.on">0.8</item>
+    <item name="wifi.active">115</item>
+    <item name="wifi.scan">68</item>
+    <item name="wifi.controller.idle">1.1</item>
+    <item name="wifi.controller.rx">82</item>
+    <item name="wifi.controller.tx">135</item>
+    <item name="wifi.controller.voltage">3700</item>
+
+    <item name="bluetooth.on">0.6</item>
+    <item name="bluetooth.active">26</item>
+    <item name="bluetooth.at">1.2</item>
+    <item name="bluetooth.controller.idle">0.8</item>
+    <item name="bluetooth.controller.rx">18</item>
+    <item name="bluetooth.controller.tx">32</item>
+    <item name="bluetooth.controller.voltage">3700</item>
+
+    <!-- Cellular Radio & Modem Controller -->
+    <item name="radio.active">165</item>
+    <item name="radio.scanning">45</item>
+    <array name="radio.on">
+        <value>2.4</value>
+        <value>1.5</value>
+    </array>
+    <item name="modem.controller.sleep">1.2</item>
+    <item name="modem.controller.idle">4.5</item>
+    <item name="modem.controller.rx">95</item>
+    <array name="modem.controller.tx">
+        <value>110</value>
+        <value>145</value>
+        <value>190</value>
+        <value>240</value>
+        <value>310</value>
+    </array>
+    <item name="modem.controller.voltage">3700</item>
+
+    <!-- Exact POCO C40 (frost) 6000 mAh Battery Capacity -->
+    <item name="battery.capacity">6000</item>
+</device>

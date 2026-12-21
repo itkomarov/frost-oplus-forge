@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FROST OXYGEN/REALME FORGE — SystemUI Geometry & Cutout Dimensions
+  Calibrated for POCO C40 (frost): 720x1650 @ 320dpi, 49px waterdrop notch
+-->
+<resources>
+    <!-- Statusbar Icon & Cutout Alignment -->
+    <dimen name="status_bar_icon_size">20dp</dimen>
+    <dimen name="status_bar_padding_top">2dp</dimen>
+    <dimen name="status_bar_padding_start">10dp</dimen>
+    <dimen name="status_bar_padding_end">10dp</dimen>
+    <dimen name="status_bar_header_height_keyguard">49px</dimen>
+    <dimen name="display_cutout_margin_consumption">49px</dimen>
+    <dimen name="overflow_dot_radius">2.5dp</dimen>
+
+    <!-- Panel & Screen Rounded Corners (720x1650 LCD curve match) -->
+    <dimen name="rounded_corner_radius">24dp</dimen>
+    <dimen name="rounded_corner_radius_top">24dp</dimen>
+    <dimen name="rounded_corner_radius_bottom">24dp</dimen>
+    <dimen name="rounded_corner_content_padding">12dp</dimen>
+    <dimen name="notification_corner_radius">20dp</dimen>
+
+    <!-- Quick Settings Header & Tile Grid Spacing @ 320dpi -->
+    <dimen name="qs_header_system_icons_area_height">49px</dimen>
+    <dimen name="qs_quick_header_panel_height">128dp</dimen>
+    <dimen name="qs_header_tooltip_height">48dp</dimen>
+    <dimen name="qs_panel_padding_top">8dp</dimen>
+    <dimen name="qs_panel_padding_bottom">12dp</dimen>
+    <dimen name="qs_tile_margin_horizontal">10dp</dimen>
+    <dimen name="qs_tile_margin_vertical">10dp</dimen>
+
+    <!-- Side Power Button Ripple Location (POCO C40 right frame) -->
+    <dimen name="physical_power_button_center_screen_location_y">760px</dimen>
+</resources>

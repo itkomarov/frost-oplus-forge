@@ -1,0 +1,45 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — 6000 mAh Fuel Gauge, 18W Charger & Thermal Props
+# Device       : Xiaomi POCO C40 (frost) — JLQ JR510
+# Fuel Gauge   : sh366101_fg (6000 mAh, 4400 mV taper termination)
+# Charger ICs  : sgm4154x_charger / sd7601 (18W Fast Charge)
+# Thermal      : JLQ tsens (/sys/class/thermal/thermal_zone*)
+# ==============================================================================
+
+# --- Offline Charger Suspend & 6000 mAh sh366101 Fuel Gauge Calibration ---
+ro.charger.enable_suspend=1
+ro.charger.disable_init_blank=0
+persist.vendor.cp.taper_term_mv=4400
+ro.frost.battery.capacity=6000
+ro.oplus.battery.capacity=6000
+ro.frost.fg.ic=sh366101_fg
+ro.frost.charger.ic=sgm4154x_sd7601
+ro.frost.thermal.sensor=jlq_tsens
+
+# --- Frost Adaptive 18W Fast-Charge & 80% Health Limit Defaults ---
+persist.frost.charge.fast18w=1
+persist.frost.charge.limit80=0
+persist.frost.charge.screen_on_fast=0
+persist.frost.doze.deep=1
+
+# --- Disable Incompatible Oplus VOOC / SuperVOOC / Horae Crash Loops ---
+# Oplus donor ROMs poll /proc/oplus_chg and /proc/shell-temp which do not exist
+# on JLQ JR510 Linux 5.4, causing chargerd/horae log spam and 500 mA USB clamps.
+persist.sys.horae.enable=0
+ro.oplus.horae.enable=false
+persist.sys.oplus.thermal.enable=0
+persist.sys.onetrace.enable=0
+ro.oplus.vooc.support=false
+ro.oplus.svooc.support=false
+ro.oplus.wirelesschg.support=false
+ro.oplus.fastchg.support=false
+ro.oplus.chg.vooc_support=0
+persist.vendor.oplus.chg.vooc_disable=1
+persist.sys.oplus.vooccharger=false
+ro.oplus.bms.heating_control=false
+
+# --- Deep Sleep & Modem / Platform Power Collapse ---
+pm.sleep_mode=1
+ro.ril.disable.power.collapse=0
+ro.config.hw_power_saving=true
+ro.config.hw_quickpoweron=true

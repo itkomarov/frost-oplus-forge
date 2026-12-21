@@ -1,0 +1,153 @@
+{
+  "profile_id": "realmeui3_max",
+  "display_name": "RealmeUI 3.0 — Maximum Customization & Feature Edition",
+  "brand": "realme",
+  "ui_flavor": "realmeui",
+  "ui_version": "V3.0",
+  "oplus_rom_version": "V12.1",
+  "android_version": "12",
+  "android_sdk": 31,
+  "recommended_donors": [
+    {
+      "device_name": "Realme GT Master Edition",
+      "model_code": "RMX3363",
+      "recommended_builds": [
+        "RMX3363_11_C.08",
+        "RMX3363_11_C.12",
+        "RMX3363_11_C.15"
+      ],
+      "soc_family": "SM7325",
+      "archive_types": [
+        "ota_payload_zip",
+        "ofp_extracted_zip",
+        "super_img"
+      ],
+      "notes": "Primary reference donor for RealmeUI 3.0 (Android 12.1 / SDK 31) with full Omoji, Smart Sidebar, Flexible Windows, GT Mode UI, and Theme Store."
+    },
+    {
+      "device_name": "Realme 9 Pro+ 5G",
+      "model_code": "RMX3392",
+      "recommended_builds": [
+        "RMX3392_11_C.08",
+        "RMX3392_11_C.11",
+        "RMX3392_11_C.14"
+      ],
+      "soc_family": "MT6877V",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "Clean Mali-GPU RealmeUI 3.0 donor; minimal Qualcomm userspace bloat and native Bifrost/Valhall SkiaGL compatibility."
+    },
+    {
+      "device_name": "Realme GT Neo 2",
+      "model_code": "RMX3370",
+      "recommended_builds": [
+        "RMX3370_11_C.08",
+        "RMX3370_11_C.10"
+      ],
+      "soc_family": "SM8250-AC",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "Full flagship RealmeUI 3.0 feature set."
+    }
+  ],
+  "stock_base": {
+    "device": "frost",
+    "model": "POCO C40",
+    "recommended_build": "V13.0.17.0.RGFRUXM",
+    "vndk_version": "30",
+    "expected_partitions": [
+      "boot",
+      "system",
+      "system_ext",
+      "product",
+      "vendor"
+    ]
+  },
+  "expected_partitions": [
+    "system",
+    "system_ext",
+    "product",
+    "my_product",
+    "my_stock",
+    "my_heytap",
+    "my_region",
+    "my_bigball",
+    "my_manifest"
+  ],
+  "optional_partitions": [
+    "my_carrier",
+    "my_company",
+    "my_engineering",
+    "odm"
+  ],
+  "vndk_bridge": {
+    "enabled": true,
+    "target_vndk_version": "30",
+    "donor_sdk_version": "31",
+    "inject_vndk30_apex_from_stock": true,
+    "patch_linkerconfig": true,
+    "clean_first_stage_fstab": true,
+    "strip_donor_hardware_hals": true,
+    "bridge_props": {
+      "ro.vndk.version": "30",
+      "ro.product.vndk.version": "30",
+      "ro.vndk.lite": "false",
+      "ro.product.first_api_level": "30",
+      "ro.board.first_api_level": "30",
+      "ro.board.api_level": "30",
+      "persist.sys.disable_rescue": "true",
+      "ro.control_privapp_permissions": "log"
+    }
+  },
+  "build_prop_overrides": {
+    "common_identity": {
+      "ro.product.device": "frost",
+      "ro.product.name": "frost_global",
+      "ro.product.model": "POCO C40",
+      "ro.product.brand": "POCO",
+      "ro.product.manufacturer": "Xiaomi",
+      "ro.product.marketname": "POCO C40",
+      "ro.build.product": "frost",
+      "ro.sf.lcd_density": "320",
+      "ro.surface_flinger.primary_display_orientation": "ORIENTATION_0",
+      "persist.sys.qcom-brightness": "2047"
+    },
+    "partition_identity_namespaces": [
+      "system",
+      "system_ext",
+      "product",
+      "odm"
+    ],
+    "ui_flavor_props": {
+      "ro.oplus.version.base": "V12.1",
+      "ro.build.version.oplusrom": "V12.1",
+      "ro.build.version.oplusrom.display": "RealmeUI 3.0 | Frost Forge",
+      "ro.build.version.realmeui": "V3.0",
+      "ro.realme.ui_version": "V3.0",
+      "ro.oplus.image.my_product.type": "realme_max_frost",
+      "ro.oplus.display.screen.heteromorphism": "0",
+      "persist.sys.oplus.anim_level": "2",
+      "ro.oplus.uxdesign.flavor": "realmeui"
+    },
+    "delete_keys": [
+      "ro.hardware.egl",
+      "ro.hardware.vulkan",
+      "ro.hardware.gralloc",
+      "ro.hardware.hwcomposer",
+      "ro.hardware.sensors",
+      "ro.soc.manufacturer",
+      "ro.soc.model",
+      "ro.board.platform",
+      "ro.UnderScreenFingerprint",
+      "persist.vendor.fingerprint.optical",
+      "ro.oplus.display.rc.size",
+      "ro.surface_flinger.use_content_detection_for_refresh_rate",
+      "ro.surface_flinger.set_idle_timer_ms",
+      "ro.surface_flinger.set_touch_timer_ms"
+    ]
+  }
+}

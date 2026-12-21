@@ -1,0 +1,52 @@
+# ==============================================================================
+# POCO C40 (frost) Flattened Oplus Partition Bind-Mounts
+# Bridges RealmeUI 3.0 / OxygenOS 12.1 / ColorOS 12.1 my_* OEM partitions stored
+# inside System-as-Root (/my_*) onto /mnt/vendor/my_* without altering frost's
+# stock dynamic super layout (system + vendor).
+# ==============================================================================
+
+on early-init
+    mkdir /mnt/vendor 0755 system system
+    mkdir /mnt/vendor/my_product 0755 root root
+    mkdir /mnt/vendor/my_stock 0755 root root
+    mkdir /mnt/vendor/my_heytap 0755 root root
+    mkdir /mnt/vendor/my_region 0755 root root
+    mkdir /mnt/vendor/my_bigball 0755 root root
+    mkdir /mnt/vendor/my_manifest 0755 root root
+    mkdir /mnt/vendor/my_carrier 0755 root root
+    mkdir /mnt/vendor/my_company 0755 root root
+    mkdir /mnt/vendor/my_engineering 0755 root root
+
+    mount none /my_product /mnt/vendor/my_product bind rec
+    mount none /my_stock /mnt/vendor/my_stock bind rec
+    mount none /my_heytap /mnt/vendor/my_heytap bind rec
+    mount none /my_region /mnt/vendor/my_region bind rec
+    mount none /my_bigball /mnt/vendor/my_bigball bind rec
+    mount none /my_manifest /mnt/vendor/my_manifest bind rec
+    mount none /my_carrier /mnt/vendor/my_carrier bind rec
+    mount none /my_company /mnt/vendor/my_company bind rec
+    mount none /my_engineering /mnt/vendor/my_engineering bind rec
+
+on fs
+    mkdir /mnt/vendor 0755 system system
+    mkdir /mnt/vendor/my_product 0755 root root
+    mkdir /mnt/vendor/my_stock 0755 root root
+    mkdir /mnt/vendor/my_heytap 0755 root root
+    mkdir /mnt/vendor/my_region 0755 root root
+    mkdir /mnt/vendor/my_bigball 0755 root root
+    mkdir /mnt/vendor/my_manifest 0755 root root
+    mkdir /mnt/vendor/my_carrier 0755 root root
+    mkdir /mnt/vendor/my_company 0755 root root
+    mkdir /mnt/vendor/my_engineering 0755 root root
+
+    mount none /my_product /mnt/vendor/my_product bind rec
+    mount none /my_stock /mnt/vendor/my_stock bind rec
+    mount none /my_heytap /mnt/vendor/my_heytap bind rec
+    mount none /my_region /mnt/vendor/my_region bind rec
+    mount none /my_bigball /mnt/vendor/my_bigball bind rec
+    mount none /my_manifest /mnt/vendor/my_manifest bind rec
+    mount none /my_carrier /mnt/vendor/my_carrier bind rec
+    mount none /my_company /mnt/vendor/my_company bind rec
+    mount none /my_engineering /mnt/vendor/my_engineering bind rec
+
+    setprop ro.frost.oplus_mounts.ready 1

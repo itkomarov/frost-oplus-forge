@@ -1,0 +1,24 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — HiOS / Cyber-GT UI Customization Init Trigger
+# Installed to : /system/etc/init/init.frost.uipack.rc
+# Target       : Xiaomi POCO C40 (frost / JLQ JR510, 720x1650 @ 60Hz)
+# ==============================================================================
+
+on post-fs-data
+    setprop ro.frost.uipack.ready 1
+
+# Commit persistent flag from init domain once shell oneshot finishes
+on property:debug.frost.uipack.done=1
+    setprop persist.frost.uipack.applied 1
+
+# Launch first-boot UI defaults helper once system boot finishes
+on property:sys.boot_completed=1
+    start frost_uipack_firstboot
+
+service frost_uipack_firstboot /system/bin/sh /system/bin/frost-firstboot-ui.sh
+    class late_start
+    user shell
+    group shell system log
+    disabled
+    oneshot
+    seclabel u:r:shell:s0

@@ -1,0 +1,194 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Oplus Android 12 Precision Debloat Manifest
+# Target : RealmeUI 3.0 / OxygenOS 12.1 / ColorOS 12.1 -> POCO C40 (frost)
+# Layout : Relative to flattened SAS staging rootfs (--staging-dir)
+#          Supports exact relative paths and safe fnmatch/glob patterns (*, ?).
+#
+# EXPLICITLY PRESERVED CORE & CUSTOMIZATION FEATURES (NEVER DEBLOATED):
+#   - Launcher (OplusLauncher / Launcher3) & SystemUI (OplusSystemUI)
+#   - SmartSidebar / Floating Bar / File Dock
+#   - GameSpace / Games / Cosas / HyperBoost / Pro Gamer Toolkit
+#   - ThemeStore / ThemeManager / UxDesign / Icon Pack Engine
+#   - FlexibleWindow / Freeform Mini-Window
+#   - Omoji / Avatar customization
+#   - Wallpapers / LiveWallpapersPicker / OplusWallpaperResources
+#   - Screenshot (OplusScreenshot / Longshot)
+#   - FileManager / ColorOSFileManager
+#   - Calculator & Clock / AlarmClock
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. HeyTap Cloud, Browser, Market, Pictorial (Lockscreen Magazine) & Adware
+# ------------------------------------------------------------------------------
+my_heytap/app/*Browser*
+my_heytap/priv-app/*Browser*
+my_stock/app/*Browser*
+my_stock/priv-app/*Browser*
+my_heytap/app/HeytapCloud*
+my_heytap/priv-app/HeytapCloud*
+my_heytap/app/*CloudService*
+my_heytap/priv-app/*CloudService*
+my_stock/app/*CloudService*
+my_heytap/app/*Market*
+my_heytap/priv-app/*Market*
+my_stock/app/*KeKeMarket*
+my_heytap/app/*Pictorial*
+my_heytap/priv-app/*Pictorial*
+my_stock/app/*Pictorial*
+my_stock/priv-app/*Pictorial*
+my_heytap/app/LockScreenMagazine*
+my_heytap/app/*HeytapBook*
+my_heytap/app/*HeytapReader*
+my_heytap/app/*HeytapVideo*
+my_heytap/app/*HeytapMusic*
+my_heytap/app/FinshellPay*
+my_heytap/app/FinShellWallet*
+my_heytap/app/OppoPay*
+my_heytap/app/NextPay*
+my_heytap/app/Instant*
+my_heytap/app/HybridPlatform*
+my_heytap/del-app/*
+
+# ------------------------------------------------------------------------------
+# 2. Oplus DCS, Analytics, KeKe, OBrain, SAU, OTA & LogKit Background Drainers
+# ------------------------------------------------------------------------------
+system/app/DCS*
+system/priv-app/DCS*
+system/app/OplusDCS*
+system/priv-app/OplusDCS*
+system/system_ext/app/DCS*
+system/system_ext/priv-app/DCS*
+my_stock/app/DCS*
+my_stock/priv-app/DCS*
+my_product/app/DCS*
+system/app/*Analytics*
+my_stock/app/*Analytics*
+my_heytap/app/KeKe*
+my_heytap/priv-app/KeKe*
+my_stock/app/KeKe*
+my_stock/priv-app/KeKe*
+system/app/*KeKePay*
+system/system_ext/app/OBrain*
+system/system_ext/priv-app/OBrain*
+my_stock/app/OBrain*
+my_stock/priv-app/OBrain*
+my_product/app/OBrain*
+my_stock/priv-app/DeepThinker*
+system/app/Sau*
+system/priv-app/Sau*
+system/system_ext/app/Sau*
+system/system_ext/priv-app/Sau*
+my_stock/app/Sau*
+my_stock/priv-app/Sau*
+system/app/*LogKit*
+system/priv-app/*LogKit*
+system/system_ext/app/*LogKit*
+system/system_ext/priv-app/*LogKit*
+my_stock/app/*LogKit*
+my_stock/priv-app/*LogKit*
+my_product/app/*LogKit*
+my_product/priv-app/*LogKit*
+system/app/OplusCriticalLog*
+system/system_ext/app/OplusQualityProtect*
+my_stock/app/UserExperience*
+my_stock/app/BugReport*
+my_stock/app/OplusOperationManual*
+my_stock/app/RomUpdate*
+my_stock/priv-app/OTA*
+system/system_ext/priv-app/OplusOTA*
+
+# ------------------------------------------------------------------------------
+# 3. Dead Qualcomm / MediaTek Donor Vendor Apps (frost runs JLQ JR510 stock vendor)
+# ------------------------------------------------------------------------------
+system/app/QtiSystemService*
+system/priv-app/QtiSystemService*
+system/system_ext/app/QtiSystemService*
+system/system_ext/priv-app/QtiSystemService*
+system/app/CneApp*
+system/priv-app/CneApp*
+system/system_ext/app/CneApp*
+system/system_ext/priv-app/CneApp*
+system/app/QtiTelephonyService*
+system/system_ext/app/QtiTelephony*
+system/system_ext/priv-app/dpmserviceapp*
+system/system_ext/app/uceShimService*
+system/system_ext/app/WfdCommon*
+system/system_ext/priv-app/WfdService*
+system/system_ext/app/QColor*
+system/system_ext/app/QDCMMobileApp*
+system/product/app/QdcmFF*
+system/app/Mtk*
+system/priv-app/Mtk*
+system/product/app/Mtk*
+system/product/priv-app/Mtk*
+system/system_ext/app/Mtk*
+system/system_ext/priv-app/Mtk*
+my_product/app/Mtk*
+my_product/priv-app/Mtk*
+my_stock/app/Mtk*
+my_stock/priv-app/Mtk*
+
+# ------------------------------------------------------------------------------
+# 4. China Domestic Assistants, Input Methods & Partner Preloads
+# ------------------------------------------------------------------------------
+my_heytap/app/Breeno*
+my_heytap/priv-app/Breeno*
+my_stock/app/Breeno*
+my_stock/priv-app/Breeno*
+my_product/app/Breeno*
+my_heytap/app/ColorDirect*
+my_stock/app/DirectUI*
+my_heytap/app/SogouInput*
+my_heytap/app/BaiduInput*
+my_heytap/app/IflySpeechService*
+my_stock/del-app/*
+my_product/del-app/*
+my_bigball/del-app/*
+my_bigball/app/*Partner*
+my_bigball/app/*Facebook*
+my_bigball/priv-app/*Facebook*
+my_bigball/app/Netflix*
+my_bigball/priv-app/Netflix*
+my_bigball/app/Amazon*
+my_bigball/app/Agoda*
+my_bigball/app/Booking*
+my_bigball/app/LinkedIn*
+my_bigball/app/Snapchat*
+my_bigball/app/TikTok*
+my_bigball/app/WPS*
+my_region/del-app/*
+my_region/app/*Facebook*
+my_region/priv-app/*Facebook*
+my_region/app/ORoaming*
+my_region/app/RedTeaMobile*
+
+# ------------------------------------------------------------------------------
+# 5. Heavy Replaceable Google Apps & Diagnostic Stubs (saves ~1.1GB in super)
+# ------------------------------------------------------------------------------
+system/product/app/Chrome*
+system/product/app/YouTube*
+system/product/app/YTMusic*
+system/product/app/Gmail2
+system/product/app/Maps
+system/product/app/Drive
+system/product/app/Duo
+system/product/app/Videos
+system/product/app/GooglePay*
+system/product/app/GoogleOne
+system/product/app/Photos
+system/product/app/Podcasts*
+system/product/app/Keep*
+system/product/priv-app/Velvet
+system/product/priv-app/AndroidAutoStub*
+system/product/priv-app/Wellbeing*
+system/product/priv-app/Turbo*
+system/app/BasicDreams
+system/app/BookmarkProvider
+system/app/BuiltInPrintService
+system/app/EasterEgg
+system/app/PrintRecommendationService
+system/system_ext/app/Traceur
+my_product/app/EngineeringMode*
+my_stock/app/ChildrenSpace*
+my_stock/app/HealthCheck*
+my_stock/app/Diagnostics*

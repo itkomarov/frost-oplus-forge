@@ -1,0 +1,89 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Power, 18W Thermal Charger & Deep Doze Init RC
+# Target : Xiaomi POCO C40 (frost / JLQ JR510, 6000 mAh sh366101_fg,
+#          sgm4154x_charger / sd7601, JLQ tsens thermal zones)
+# ==============================================================================
+
+on early-init
+    # Prevent Oplus Horae / VOOC thermal & charger crash loops early in boot
+    setprop persist.sys.horae.enable 0
+    setprop ro.oplus.vooc.support false
+    setprop ro.oplus.svooc.support false
+
+on post-fs-data
+    # Prepare sysfs permissions for sgm4154x / sd7601 charger & sh366101_fg
+    chmod 0664 /sys/class/power_supply/battery/constant_charge_current_max
+    chmod 0664 /sys/class/power_supply/battery/constant_charge_current
+    chmod 0664 /sys/class/power_supply/battery/constant_charge_voltage_max
+    chmod 0664 /sys/class/power_supply/battery/input_current_limit
+    chmod 0664 /sys/class/power_supply/battery/charging_enabled
+    chmod 0664 /sys/class/power_supply/battery/battery_charging_enabled
+    chmod 0664 /sys/class/power_supply/battery/charge_disable
+    chmod 0664 /sys/class/power_supply/battery/input_suspend
+    chmod 0664 /sys/class/power_supply/usb/current_max
+    chmod 0664 /sys/class/power_supply/usb/input_current_limit
+    chmod 0664 /sys/class/power_supply/usb/hw_current_max
+    chmod 0664 /sys/class/power_supply/sgm4154x-charger/constant_charge_current
+    chmod 0664 /sys/class/power_supply/sgm4154x-charger/input_current_limit
+    chmod 0664 /sys/class/power_supply/sgm4154x-charger/charging_enabled
+    chmod 0664 /sys/class/power_supply/sd7601-charger/constant_charge_current
+    chmod 0664 /sys/class/power_supply/sd7601-charger/input_current_limit
+    chmod 0664 /sys/class/power_supply/sd7601-charger/charging_enabled
+    chown system system /sys/class/power_supply/battery/constant_charge_current_max
+    chown system system /sys/class/power_supply/battery/charging_enabled
+    chown system system /sys/class/power_supply/usb/current_max
+
+on charger
+    # Enable screen-off suspend in offline charger mode & run safe 18W thermal ladder
+    write /sys/power/wake_unlock PowerManagerService.Display
+    start frost_thermal_charger
+
+on boot
+    # Stop incompatible Oplus VOOC/Horae daemons that poll non-existent /proc/oplus_chg
+    stop chargerd
+    stop vendor.oplus.chargerd
+    stop horae
+    start frost_thermal_charger
+
+on property:init.svc.chargerd=running
+    stop chargerd
+
+on property:init.svc.vendor.oplus.chargerd=running
+    stop vendor.oplus.chargerd
+
+on property:init.svc.horae=running
+    stop horae
+
+on property:sys.boot_completed=1
+    # Apply 6000mAh Deep Doze & App Standby profile after system server is ready
+    start frost_deep_doze
+    start frost_charger_oneshot
+
+on property:persist.frost.charge.limit80=*
+    # React immediately when user toggles 80% Battery Health Limit in Frost Control Center
+    start frost_charger_oneshot
+
+on property:persist.frost.charge.fast18w=*
+    start frost_charger_oneshot
+
+service frost_thermal_charger /system/bin/sh /system/bin/frost-thermal-charger.sh
+    class late_start
+    user root
+    group root system wakelock
+    seclabel u:r:init:s0
+
+service frost_charger_oneshot /system/bin/sh /system/bin/frost-thermal-charger.sh --once
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:init:s0
+
+service frost_deep_doze /system/bin/sh /system/bin/frost_deep_doze.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:init:s0

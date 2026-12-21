@@ -1,0 +1,151 @@
+{
+  "profile_id": "oxygenos12_clean",
+  "display_name": "OxygenOS 12.1 — Clean OnePlus Performance Edition",
+  "brand": "OnePlus",
+  "ui_flavor": "oxygenos",
+  "ui_version": "12.1",
+  "oplus_rom_version": "V12.1",
+  "android_version": "12",
+  "android_sdk": 31,
+  "recommended_donors": [
+    {
+      "device_name": "OnePlus 8T",
+      "model_code": "KB2005",
+      "recommended_builds": [
+        "KB2005_11_C.36",
+        "KB2003_11_C.36",
+        "KB2001_11_C.36"
+      ],
+      "soc_family": "SM8250",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "Gold-standard Global/NA OxygenOS 12.1 (C.36) with OnePlus Shelf, Work-Life Balance 2.0, Zen Mode, Canvas AOD, and minimal HeyTap clutter."
+    },
+    {
+      "device_name": "OnePlus 9R",
+      "model_code": "LE2101",
+      "recommended_builds": [
+        "LE2101_11_C.36",
+        "LE2101_11_C.38"
+      ],
+      "soc_family": "SM8250-AC",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "Clean OxygenOS 12.1 build with full HyperBoost gaming frame stabilizer userspace stack."
+    },
+    {
+      "device_name": "OnePlus Nord 2 5G",
+      "model_code": "DN2103",
+      "recommended_builds": [
+        "DN2103_11_C.12",
+        "DN2103_11_C.14"
+      ],
+      "soc_family": "MT6893",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "ARM Mali-GPU OxygenOS 12.1 donor with ultra-clean European/Global my_region and zero Qualcomm framework assumptions."
+    }
+  ],
+  "stock_base": {
+    "device": "frost",
+    "model": "POCO C40",
+    "recommended_build": "V13.0.17.0.RGFRUXM",
+    "vndk_version": "30",
+    "expected_partitions": [
+      "boot",
+      "system",
+      "system_ext",
+      "product",
+      "vendor"
+    ]
+  },
+  "expected_partitions": [
+    "system",
+    "system_ext",
+    "product",
+    "my_product",
+    "my_stock",
+    "my_heytap",
+    "my_region",
+    "my_bigball",
+    "my_manifest"
+  ],
+  "optional_partitions": [
+    "my_carrier",
+    "my_company",
+    "my_engineering",
+    "odm"
+  ],
+  "vndk_bridge": {
+    "enabled": true,
+    "target_vndk_version": "30",
+    "donor_sdk_version": "31",
+    "inject_vndk30_apex_from_stock": true,
+    "patch_linkerconfig": true,
+    "clean_first_stage_fstab": true,
+    "strip_donor_hardware_hals": true,
+    "bridge_props": {
+      "ro.vndk.version": "30",
+      "ro.product.vndk.version": "30",
+      "ro.vndk.lite": "false",
+      "ro.product.first_api_level": "30",
+      "ro.board.first_api_level": "30",
+      "ro.board.api_level": "30",
+      "persist.sys.disable_rescue": "true",
+      "ro.control_privapp_permissions": "log"
+    }
+  },
+  "build_prop_overrides": {
+    "common_identity": {
+      "ro.product.device": "frost",
+      "ro.product.name": "frost_global",
+      "ro.product.model": "POCO C40",
+      "ro.product.brand": "POCO",
+      "ro.product.manufacturer": "Xiaomi",
+      "ro.product.marketname": "POCO C40",
+      "ro.build.product": "frost",
+      "ro.sf.lcd_density": "320",
+      "ro.surface_flinger.primary_display_orientation": "ORIENTATION_0",
+      "persist.sys.qcom-brightness": "2047"
+    },
+    "partition_identity_namespaces": [
+      "system",
+      "system_ext",
+      "product",
+      "odm"
+    ],
+    "ui_flavor_props": {
+      "ro.oplus.version.base": "V12.1",
+      "ro.build.version.oplusrom": "V12.1",
+      "ro.build.version.oplusrom.display": "OxygenOS 12.1 | Frost Forge",
+      "ro.oxygen.version": "12.1",
+      "ro.build.ota.versionname": "Frost_OxygenOS_12.1",
+      "ro.oplus.image.my_product.type": "oxygenos_clean_frost",
+      "ro.oplus.display.screen.heteromorphism": "0",
+      "persist.sys.oplus.anim_level": "2",
+      "ro.oplus.uxdesign.flavor": "oxygenos"
+    },
+    "delete_keys": [
+      "ro.hardware.egl",
+      "ro.hardware.vulkan",
+      "ro.hardware.gralloc",
+      "ro.hardware.hwcomposer",
+      "ro.hardware.sensors",
+      "ro.soc.manufacturer",
+      "ro.soc.model",
+      "ro.board.platform",
+      "ro.UnderScreenFingerprint",
+      "persist.vendor.fingerprint.optical",
+      "ro.oplus.display.rc.size",
+      "ro.surface_flinger.use_content_detection_for_refresh_rate",
+      "ro.surface_flinger.set_idle_timer_ms",
+      "ro.surface_flinger.set_touch_timer_ms"
+    ]
+  }
+}

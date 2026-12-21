@@ -1,0 +1,22 @@
+services:
+  frost-forge:
+    build:
+      context: .
+      dockerfile: Dockerfile.vds
+    image: frost-oplus-forge:vds
+    container_name: frost-oplus-forge
+    privileged: true
+    working_dir: /workspace
+    volumes:
+      - ./work:/workspace/work
+      - ./downloads:/workspace/downloads
+      - ./out:/workspace/out
+      - ./dist:/workspace/dist
+      - ./toolchain:/workspace/toolchain
+    environment:
+      - DONOR_PROFILE=${DONOR_PROFILE:-realmeui3_max}
+      - DONOR_INPUT=${DONOR_INPUT:-}
+      - STOCK_INPUT=${STOCK_INPUT:-}
+      - JOBS=${JOBS:-}
+    stdin_open: true
+    tty: true

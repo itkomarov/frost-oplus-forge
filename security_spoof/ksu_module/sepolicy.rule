@@ -1,0 +1,18 @@
+# Frost Stealth Guard — KernelSU-Next Live SEPolicy Rules (POCO C40 / VNDK 30)
+# Suppress AVC audit denials when banking or anti-cheat apps probe root/tmpfs dirs
+dontaudit untrusted_app rootfs dir { search read open getattr }
+dontaudit untrusted_app_29 rootfs dir { search read open getattr }
+dontaudit untrusted_app_27 rootfs dir { search read open getattr }
+dontaudit untrusted_app_25 rootfs dir { search read open getattr }
+dontaudit isolated_app rootfs dir { search read open getattr }
+dontaudit untrusted_app tmpfs dir { search read open getattr }
+dontaudit untrusted_app_29 tmpfs dir { search read open getattr }
+dontaudit isolated_app tmpfs dir { search read open getattr }
+dontaudit untrusted_app adb_data_file dir { search read open getattr }
+dontaudit untrusted_app_29 adb_data_file dir { search read open getattr }
+dontaudit isolated_app adb_data_file dir { search read open getattr }
+
+# Permit init stealth RC execution and root-only cmdline staging in tmpfs
+allow init system_file file { execute execute_no_trans read open getattr }
+allow init tmpfs dir { create mounton search write add_name remove_name getattr }
+allow init tmpfs file { create write open read getattr unlink }

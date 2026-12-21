@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FROST OXYGEN/REALME FORGE — Oplus System Feature Permissions Pack
+  Target Destination: /my_product/etc/permissions/oplus.feature.frost_max.xml
+  Device: Xiaomi POCO C40 (frost / JLQ JR510, 4GB RAM, 6000mAh, Mali-G52 MC1)
+  Parsed by: OplusFeatureConfigManager (ColorOS 12.1 / RealmeUI 3.0 / OxygenOS 12.1)
+-->
+<oplus-config>
+    <!-- Smart Sidebar, File Dock & Background Stream -->
+    <oplus-feature name="oplus.software.smart_sidebar" />
+    <oplus-feature name="oplus.software.float_assistant" />
+    <oplus-feature name="oplus.software.file_dock" />
+    <oplus-feature name="oplus.software.background_stream" />
+
+    <!-- Flexible Windows / Freeform & Unrestricted Split-Screen -->
+    <oplus-feature name="oplus.software.flexible_window" />
+    <oplus-feature name="oplus.software.zoom_window_support" />
+    <oplus-feature name="oplus.software.mini_zoom_window" />
+    <oplus-feature name="oplus.software.split_screen_all_apps" />
+
+    <!-- Pro Gamer / HyperBoost Game Toolkit -->
+    <oplus-feature name="oplus.software.game.space_package" />
+    <oplus-feature name="oplus.software.game.pro_gamer_mode" />
+    <oplus-feature name="oplus.software.game.fps_monitor_hud" />
+    <oplus-feature name="oplus.software.game.voice_changer" />
+    <oplus-feature name="oplus.software.game.championship_mode" />
+    <oplus-feature name="oplus.software.game.touch_optimization" />
+    <oplus-feature name="oplus.software.game.bullet_notification" />
+    <oplus-feature name="oplus.software.game.quick_startup" />
+
+    <!-- Edge Lighting, Fingerprint Icon Selector, Lockscreen/AOD & Omoji -->
+    <oplus-feature name="oplus.software.display.horizon_light" />
+    <oplus-feature name="oplus.software.display.aod_support" />
+    <oplus-feature name="oplus.software.display.aod_prevent_burn_support" />
+    <oplus-feature name="oplus.software.display.dcbacklight_support" />
+    <oplus-feature name="oplus.software.fingerprint.anim_custom" />
+    <oplus-feature name="oplus.software.keyguard.clock_style_pack" />
+    <oplus-feature name="oplus.software.omoji_support" />
+
+    <!-- Personalization: QS Shapes, Monet Accent Wheel, Icon Art+, Pull-Down, Cloner, Quick Return -->
+    <oplus-feature name="oplus.software.personalization.qs_shape_custom" />
+    <oplus-feature name="oplus.software.personalization.monet_color_palette" />
+    <oplus-feature name="oplus.software.personalization.accent_color_wheel" />
+    <oplus-feature name="oplus.software.launcher.icon_pull_down" />
+    <oplus-feature name="oplus.software.launcher.art_plus_icon" />
+    <oplus-feature name="oplus.software.statusbar.network_speed" />
+    <oplus-feature name="oplus.software.statusbar.battery_percent_style" />
+    <oplus-feature name="oplus.software.multiapp_support" />
+    <oplus-feature name="oplus.software.multiapp_unlimited" />
+    <oplus-feature name="oplus.software.quick_return_bubble" />
+
+    <!-- Zero-Lag Mali-G52 Policy: Lightweight Frosted-Tint Active, Heavy Multi-Pass Blur Disabled -->
+    <oplus-feature name="oplus.software.ui.fast_frosted_tint" />
+    <oplus-feature name="oplus.software.systemui.lightweight_translucent_qs" />
+    <unavailable-oplus-feature name="oplus.software.effect.gaussian_blur" />
+    <unavailable-oplus-feature name="oplus.software.systemui.heavy_blur_shade" />
+    <unavailable-oplus-feature name="oplus.software.launcher.live_blur_wallpaper" />
+</oplus-config>

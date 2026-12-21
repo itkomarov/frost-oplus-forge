@@ -1,0 +1,48 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — ART / Dalvik Runtime Tuning (Cortex-A55 + 4GB RAM)
+# Target : POCO C40 (frost) — ARMv8.2-A Cortex-A55 (arm64) / Cortex-A53 (arm32)
+# Goal   : Native Cortex-A55 in-order pipeline codegen, lean 4GB heap & fast oat
+# ==============================================================================
+
+# Exact CPU microarchitecture scheduling for ART JIT & ahead-of-time dex2oat
+dalvik.vm.isa.arm64.variant=cortex-a55
+dalvik.vm.isa.arm64.features=default
+dalvik.vm.isa.arm.variant=cortex-a53
+dalvik.vm.isa.arm.features=default
+
+# Balanced 4GB LPDDR4x heap geometry (prevents GC thrashing & OOM kills)
+dalvik.vm.heapstartsize=8m
+dalvik.vm.heapgrowthlimit=256m
+dalvik.vm.heapsize=512m
+dalvik.vm.heaptargetutilization=0.75
+dalvik.vm.heapminfree=2m
+dalvik.vm.heapmaxfree=8m
+
+# Profile-guided compilation (speed-profile) for cold-start & scroll smoothness
+dalvik.vm.usejit=true
+dalvik.vm.usejitprofiles=true
+dalvik.vm.appimageformat=lz4
+dalvik.vm.systemservercompilerfilter=speed
+pm.dexopt.first-boot=verify
+pm.dexopt.boot-after-ota=verify
+pm.dexopt.install=speed-profile
+pm.dexopt.install-fast=skip
+pm.dexopt.bg-dexopt=speed-profile
+pm.dexopt.inactive=verify
+pm.dexopt.shared=speed
+
+# Strip bloated DWARF mini-debug-info & tune dex2oat startup string resolution
+dalvik.vm.minidebuginfo=false
+dalvik.vm.dex2oat-minidebuginfo=false
+dalvik.vm.dex2oat-resolve-startup-strings=true
+dalvik.vm.dex2oat-max-image-block-size=524288
+dalvik.vm.dex2oat-flags=--no-generate-mini-debug-info --resolve-startup-strings=true --max-image-block-size=524288
+
+# Compiler memory & core bounds on 8-core JR510 with 4GB RAM
+dalvik.vm.image-dex2oat-Xms=64m
+dalvik.vm.image-dex2oat-Xmx=64m
+dalvik.vm.dex2oat-Xms=64m
+dalvik.vm.dex2oat-Xmx=512m
+dalvik.vm.dex2oat-threads=6
+dalvik.vm.boot-dex2oat-threads=8
+dalvik.vm.dex2oat-cpu-set=0,1,2,3,4,5

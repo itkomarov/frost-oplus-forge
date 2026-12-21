@@ -1,0 +1,42 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — HiOS / Cyber-GT Visual & Density Overrides
+# Target : Xiaomi POCO C40 (frost, 720x1650 @ 60Hz, RealmeUI 3.0 / OOS 12.1)
+# Note   : ro.sf.lcd_density=300 gives the compact HiOS-dense 5-column feel on
+#          frost's 6.71" 720x1650 panel (configurable to stock 320 via CLI).
+# ==============================================================================
+
+# --- Display Density & HiOS Compact Grid Geometry ---
+ro.sf.lcd_density=300
+ro.oplus.launcher.grid_4x6_5x6=true
+ro.oplus.launcher.icon_art_plus=true
+ro.oplus.launcher.compact_labels=true
+persist.sys.oplus.launcher.column_count=5
+
+# --- Oplus Theme Store & Third-Party Icon Pack Unlocks ---
+persist.sys.oplus.theme_store.unlock=true
+persist.sys.oplus.iconpack.support=true
+ro.oplus.theme.custom_icon_pack=true
+ro.oplus.theme.thirdparty_icons=true
+persist.sys.oplus.thememanager.vip_trial_bypass=1
+
+# --- Dark QS, Cyber-GT Neon Cyan Accent & Night Mode Defaults ---
+ro.config.dark_mode_default=2
+persist.sys.uimode.dark_default=true
+persist.sys.theme.accentcolor=00F0FF
+persist.sys.oplus.accent_color_preset=cyber_cyan
+persist.sys.oplus.qs.tile_shape=cyber_squircle
+persist.sys.oplus.cyber_gt_mode=1
+ro.boot.vendor.overlay.theme=com.android.internal.systemui.navbar.gestural
+
+# --- Statusbar, Smart Sidebar & Horizon Edge Lighting Defaults ---
+ro.oplus.display.statusbar.netspeed.default=1
+ro.oplus.smartsidebar.enable=true
+ro.oplus.edgelighting.enable=true
+
+# --- 60fps BootAnimation & Low-Latency Cyber UI Audio Bindings ---
+boot.fps=60
+persist.sys.bootanim.play_sound=0
+ro.config.lockscreen_sound=Lock.wav
+ro.config.unlock_sound=Unlock.wav
+ro.config.charging_sound=ChargingStarted.wav
+ro.frost.ui.theme_pack=hios_cyber_gt_max

@@ -1,0 +1,82 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Certified Play Integrity & Banking Stealth Props
+# Target      : Xiaomi POCO C40 Global/RU (frost / frost_ru)
+# Fingerprint : POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+# Note        : Preserves Android 12 (SDK 31) framework version keys untouched
+#               while aligning CTS Basic / Play Integrity device & build profile.
+# ==============================================================================
+
+# --- Certified POCO C40 Global/RU Release Fingerprint Alignment ---
+ro.build.fingerprint=POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+ro.system.build.fingerprint=POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+ro.system_ext.build.fingerprint=POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+ro.product.build.fingerprint=POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+ro.odm.build.fingerprint=POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+ro.bootimage.build.fingerprint=POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+ro.vendor.build.fingerprint=POCO/frost_ru/frost:11/RKQ1.211001.001/V13.0.17.0.RGFRUXM:user/release-keys
+
+ro.build.description=frost_ru-user 11 RKQ1.211001.001 V13.0.17.0.RGFRUXM release-keys
+ro.build.flavor=frost_ru-user
+ro.build.product=frost
+ro.build.characteristics=default
+ro.build.user=builder
+ro.build.host=pangu-build-component-system-294108
+
+# --- Partition-Wide User / Release-Keys Enforcement (Purges userdebug/eng/test-keys) ---
+ro.build.type=user
+ro.system.build.type=user
+ro.system_ext.build.type=user
+ro.product.build.type=user
+ro.odm.build.type=user
+
+ro.build.tags=release-keys
+ro.system.build.tags=release-keys
+ro.system_ext.build.tags=release-keys
+ro.product.build.tags=release-keys
+ro.odm.build.tags=release-keys
+
+# --- Certified Hardware & Brand Identity ---
+ro.product.brand=POCO
+ro.product.system.brand=POCO
+ro.product.system_ext.brand=POCO
+ro.product.product.brand=POCO
+
+ro.product.manufacturer=Xiaomi
+ro.product.system.manufacturer=Xiaomi
+ro.product.system_ext.manufacturer=Xiaomi
+ro.product.product.manufacturer=Xiaomi
+
+ro.product.model=POCO C40
+ro.product.system.model=POCO C40
+ro.product.system_ext.model=POCO C40
+ro.product.product.model=POCO C40
+
+ro.product.name=frost_ru
+ro.product.system.name=frost_ru
+ro.product.system_ext.name=frost_ru
+ro.product.product.name=frost_ru
+
+ro.product.device=frost
+ro.product.system.device=frost
+ro.product.system_ext.device=frost
+ro.product.product.device=frost
+ro.product.mod_device=frost_ru_global
+
+# --- Verified Boot Green State & Banking App Hardening ---
+ro.secure=1
+ro.adb.secure=1
+ro.debuggable=0
+ro.build.selinux=1
+ro.boot.verifiedbootstate=green
+ro.boot.flash.locked=1
+ro.boot.vbmeta.device_state=locked
+ro.boot.veritymode=enforcing
+ro.boot.vbmeta.invalidate_on_error=yes
+ro.warranty_bit=0
+ro.boot.warranty_bit=0
+sys.oem_unlock_allowed=0
+
+# --- Frost SUSFS v2.4.0 Runtime Defaults ---
+persist.frost.stealth.enable=1
+persist.frost.stealth.uname_release=5.4.219-qgki-gd82c580f1a2b
+persist.frost.stealth.auto_module=1

@@ -1,7 +1,8 @@
 diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
+index 3042b94..eb950d5 100644
 --- a/drivers/cpufreq/cpufreq.c
 +++ b/drivers/cpufreq/cpufreq.c
-@@ -1513,7 +1513,8 @@
+@@ -1513,7 +1513,8 @@ static int cpufreq_online(unsigned int cpu)
  	if (cpufreq_driver->ready)
  		cpufreq_driver->ready(policy);
  
@@ -11,7 +12,7 @@ diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
  		policy->cdev = of_cpufreq_cooling_register(policy);
  
  	pr_debug("initialization complete\n");
-@@ -1607,11 +1608,6 @@
+@@ -1607,11 +1608,6 @@ static int cpufreq_offline(unsigned int cpu)
  		goto unlock;
  	}
  
@@ -23,7 +24,7 @@ diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
  	if (cpufreq_driver->stop_cpu)
  		cpufreq_driver->stop_cpu(policy);
  
-@@ -1654,6 +1650,15 @@
+@@ -1654,6 +1650,15 @@ static void cpufreq_remove_dev(struct device *dev, struct subsys_interface *sif)
  	remove_cpu_dev_symlink(policy, dev);
  
  	if (cpumask_empty(policy->real_cpus)) {
@@ -40,9 +41,10 @@ diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
  		if (cpufreq_driver->offline)
  			cpufreq_driver->exit(policy);
 diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c
+index ea19817..0e97d4c 100644
 --- a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c
 +++ b/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c
-@@ -1173,6 +1173,25 @@
+@@ -1173,6 +1173,25 @@ int jlq_adsp_caldata_update(void){
  EXPORT_SYMBOL(jlq_adsp_caldata_update);
  
  
@@ -68,7 +70,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
  static void msm_pcm_routing_build_matrix(int fedai_id,int session_type)
  {
  	int i;
-@@ -1201,7 +1220,7 @@
+@@ -1201,7 +1220,7 @@ static void msm_pcm_routing_build_matrix(int fedai_id,int session_type)
  			pr_info("%s: =CONNECT= fe 0x%X to be 0x%X\n",
  				     __func__, route.fdai_id,route.bdai_id);
  
@@ -77,7 +79,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
  
  			if(fedai_id == MSM_FRONTEND_DAI_MULTIMEDIA9){break;}
  		}
-@@ -1221,7 +1240,15 @@
+@@ -1221,7 +1240,15 @@ bool be_has_fe_check(int be_id, bool is_fm)
          }
      }
  
@@ -94,7 +96,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
          pr_info("%s: be 0x%X still used by FM\n",__func__,jlqaudio_get_dsp_be_id(msm_bedais[be_id].port_id));
          return true;
      }
-@@ -1256,7 +1283,7 @@
+@@ -1256,7 +1283,7 @@ static void msm_pcm_routing_destroy_matrix(int fedai_id,int session_type)
  			pr_info("%s: =DISCONNECT= fe 0x%X with be 0x%X\n",
  						__func__, route.fdai_id,route.bdai_id);
  
@@ -103,7 +105,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
  
  			clear_bit(fedai_id, &msm_bedais[i].fe_sessions[0]);
  			if(!be_has_fe_check(i,false)){
-@@ -1411,7 +1438,7 @@
+@@ -1411,7 +1438,7 @@ static void msm_pcm_routing_process_audio(u16 reg, u16 val, int set)
  
  			pr_info("%s: =CONNECT= fe %x to be %x\n",__func__,
  				     route.fdai_id,route.bdai_id);
@@ -112,7 +114,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
  		}
  	} else {
  		if (!test_bit(val, &msm_bedais[reg].fe_sessions[0])) {
-@@ -1428,7 +1455,7 @@
+@@ -1428,7 +1455,7 @@ static void msm_pcm_routing_process_audio(u16 reg, u16 val, int set)
  
  			pr_info("%s: =DISCONNECT= fe 0x%X with be 0x%X\n",__func__,
  				     route.fdai_id,route.bdai_id);
@@ -121,7 +123,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
  		    if(!be_has_fe_check(reg,false)){
  		        afe_close_port(msm_bedais[reg].port_id);
  		    }
-@@ -1572,7 +1599,7 @@
+@@ -1572,7 +1599,7 @@ static void msm_pcm_routing_process_voice(u16 reg, u16 val, int set)
  
  			pr_info("%s: =CONNECT= fe %d to be %d\n",__func__,
  				     route.fdai_id,route.bdai_id);
@@ -130,7 +132,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
  		}
  	} else {
  		clear_bit(val, &msm_bedais[reg].fe_sessions[0]);
-@@ -1584,7 +1611,7 @@
+@@ -1584,7 +1611,7 @@ static void msm_pcm_routing_process_voice(u16 reg, u16 val, int set)
  
  			pr_info("%s: =DISCONNECT= fe 0x%X with be 0x%X\n",__func__,
  				     route.fdai_id,route.bdai_id);
@@ -140,9 +142,10 @@ diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/so
  		        afe_close_port(msm_bedais[reg].port_id);
  		    }
 diff --git a/drivers/soc/jlq/audio-kernel/dsp/q6asm.c b/drivers/soc/jlq/audio-kernel/dsp/q6asm.c
+index 08ddaa0..ff9d052 100644
 --- a/drivers/soc/jlq/audio-kernel/dsp/q6asm.c
 +++ b/drivers/soc/jlq/audio-kernel/dsp/q6asm.c
-@@ -648,7 +648,9 @@
+@@ -648,7 +648,9 @@ void q6asm_audio_client_free(struct audio_client *ac)
  
  	rtac_set_asm_handle(ac->session, NULL);
  	//apr_deregister(ac->apr2);
@@ -154,9 +157,10 @@ diff --git a/drivers/soc/jlq/audio-kernel/dsp/q6asm.c b/drivers/soc/jlq/audio-ke
  	ac->apr = NULL;
  	ac->mmap_apr = NULL;
 diff --git a/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c b/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c
+index 0bc357c..93f243c 100644
 --- a/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c
 +++ b/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c
-@@ -1256,6 +1256,15 @@
+@@ -1256,6 +1256,15 @@ uint8_t jlqaudio_get_dsp_fe_id(u16 port_id,int session_type)
  			if(session_type == SESSION_TYPE_TX)
  			    fdai_id = JLQ_FRONTEND_DAI_TX_AUDIO_RECORD_EXT2;
  			break;
@@ -173,9 +177,10 @@ diff --git a/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c b/drivers/soc/jlq/aud
  			if(session_type == SESSION_TYPE_RX)
  			    fdai_id = JLQ_FRONTEND_DAI_RX_LOWLATENCY;
 diff --git a/drivers/soc/jlq/audio-kernel/include/ipc/apr.h b/drivers/soc/jlq/audio-kernel/include/ipc/apr.h
+index 8f0dca3..79845aa 100644
 --- a/drivers/soc/jlq/audio-kernel/include/ipc/apr.h
 +++ b/drivers/soc/jlq/audio-kernel/include/ipc/apr.h
-@@ -190,6 +190,7 @@
+@@ -190,6 +190,7 @@ inline int apr_fill_hdr(void *handle, uint32_t *buf, uint16_t src_port,
  
  int apr_send_pkt(void *handle, uint32_t *buf);
  int apr_deregister(void *handle);
@@ -184,6 +189,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/include/ipc/apr.h b/drivers/soc/jlq/au
  			   struct notifier_block *nb);
  void subsys_notif_deregister(char *client_name);
 diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kernel/ipc/apr.c
+index 47da256..11fc028 100644
 --- a/drivers/soc/jlq/audio-kernel/ipc/apr.c
 +++ b/drivers/soc/jlq/audio-kernel/ipc/apr.c
 @@ -8,6 +8,7 @@
@@ -203,7 +209,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kern
  static wait_queue_head_t modem_wait;
  static bool is_modem_up;
  static char *subsys_name = NULL;
-@@ -994,8 +997,13 @@
+@@ -994,8 +997,13 @@ struct apr_svc *apr_register(char *dest, char *svc_name, apr_fn svc_fn,
  		if (!svc->svc_cnt)
  			clnt->svc_cnt++;
  		svc->port_cnt++;
@@ -219,7 +225,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kern
  		svc->svc_cnt++;
  	} else {
  		if (!svc->fn) {
-@@ -1148,6 +1156,21 @@
+@@ -1148,6 +1156,21 @@ void apr_cb_func(void *buf, int len, void *priv)
  		data.payload = (char *)hdr + hdr_size;
  
  	temp_port = ((data.dest_port >> 8) * 8) + (data.dest_port & 0xFF);
@@ -241,7 +247,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kern
  	if (((temp_port >= 0) && (temp_port < APR_MAX_PORTS))
  		&& (c_svc->port_cnt && c_svc->port_fn[temp_port]))
  		c_svc->port_fn[temp_port](&data,
-@@ -1314,7 +1337,7 @@
+@@ -1314,7 +1337,7 @@ EXPORT_SYMBOL(apr_end_rx_rt);
   *
   * Returns 0 on success or -EINVAL on error.
   */
@@ -250,11 +256,10 @@ diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kern
  {
  	struct apr_svc *svc = handle;
  	struct apr_client *clnt;
-@@ -1330,6 +1353,20 @@
- 			__func__, svc);
+@@ -1331,6 +1354,20 @@ int apr_deregister(void *handle)
  		mutex_unlock(&svc->m_lock);
  		return -EINVAL;
-+	}
+ 	}
 +	if (port >= 0) {
 +		if (svc->id != APR_SVC_ASM || port >= APR_MAX_PORTS ||
 +		    !svc->port_fn[port] || svc->port_priv[port] != owner) {
@@ -268,10 +273,11 @@ diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kern
 +		rcu_assign_pointer(svc->port_fn[port], NULL);
 +		synchronize_srcu(&apr_asm_callbacks);
 +		WRITE_ONCE(svc->port_priv[port], NULL);
- 	}
++	}
  
  	dest_id = svc->dest_id;
-@@ -1364,7 +1401,24 @@
+ 	client_id = svc->client_id;
+@@ -1364,8 +1401,25 @@ int apr_deregister(void *handle)
  
  	return 0;
  }
@@ -281,7 +287,7 @@ diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kern
 +	return apr_deregister_client(handle, -1, NULL);
 +}
  EXPORT_SYMBOL(apr_deregister);
-+
+ 
 +/* Port-aware ASM unregister; existing service-only ABI remains unchanged. */
 +int apr_deregister_port(void *handle, uint32_t src_port, void *owner)
 +{
@@ -293,27 +299,45 @@ diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kern
 +	return apr_deregister_client(handle, port, owner);
 +}
 +EXPORT_SYMBOL_GPL(apr_deregister_port);
- 
++
  /**
   * apr_reset - sets up workqueue to de-register
+  * the given APR service handle.
 diff --git a/drivers/staging/ktrace/Kconfig b/drivers/staging/ktrace/Kconfig
 new file mode 100644
+index 0000000..08d6aba
 --- /dev/null
 +++ b/drivers/staging/ktrace/Kconfig
-@@ -0,0 +1 @@
-+/opt/drivers/staging/dum/Kconfigdiff --git a/drivers/staging/ktrace/Makefile b/drivers/staging/ktrace/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0
++# Stub Kconfig for Xiaomi out-of-tree staging modules (native build)
+diff --git a/drivers/staging/ktrace/Makefile b/drivers/staging/ktrace/Makefile
 new file mode 100644
+index 0000000..f66554c
+--- /dev/null
++++ b/drivers/staging/ktrace/Makefile
+@@ -0,0 +1 @@
++# SPDX-License-Identifier: GPL-2.0
 diff --git a/drivers/staging/rtmm/Kconfig b/drivers/staging/rtmm/Kconfig
 new file mode 100644
+index 0000000..08d6aba
 --- /dev/null
 +++ b/drivers/staging/rtmm/Kconfig
-@@ -0,0 +1 @@
-+/opt/drivers/staging/dum/Kconfigdiff --git a/drivers/staging/rtmm/Makefile b/drivers/staging/rtmm/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0
++# Stub Kconfig for Xiaomi out-of-tree staging modules (native build)
+diff --git a/drivers/staging/rtmm/Makefile b/drivers/staging/rtmm/Makefile
 new file mode 100644
+index 0000000..f66554c
+--- /dev/null
++++ b/drivers/staging/rtmm/Makefile
+@@ -0,0 +1 @@
++# SPDX-License-Identifier: GPL-2.0
 diff --git a/drivers/usb/dwc2/gadget.c b/drivers/usb/dwc2/gadget.c
+index 0be349d..fbb3ad8 100644
 --- a/drivers/usb/dwc2/gadget.c
 +++ b/drivers/usb/dwc2/gadget.c
-@@ -4535,7 +4535,16 @@
+@@ -4535,7 +4535,16 @@ static int dwc2_hsotg_udc_start(struct usb_gadget *gadget,
  	spin_unlock_irqrestore(&hsotg->lock, flags);
  
  	gadget->sg_supported = using_desc_dma(hsotg);
@@ -333,12 +357,43 @@ diff --git a/drivers/usb/dwc2/gadget.c b/drivers/usb/dwc2/gadget.c
  
 diff --git a/include/linux/ktrace.h b/include/linux/ktrace.h
 new file mode 100644
+index 0000000..aefb67a
 --- /dev/null
 +++ b/include/linux/ktrace.h
-@@ -0,0 +1 @@
-+/opt/include/dum/ktrace.hdiff --git a/include/linux/rtmm.h b/include/linux/rtmm.h
+@@ -0,0 +1,4 @@
++#ifndef __KTRACE_H__
++#define __KTRACE_H__
++
++#endif
+diff --git a/include/linux/rtmm.h b/include/linux/rtmm.h
 new file mode 100644
+index 0000000..36b0569
 --- /dev/null
 +++ b/include/linux/rtmm.h
-@@ -0,0 +1 @@
-+/opt/include/dum/rtmm.h
+@@ -0,0 +1,26 @@
++#ifndef __RTMM_H__
++#define __RTMM_H__
++
++enum {
++	RTMM_POOL_THREADINFO = 0,
++	RTMM_POOL_PGD,
++	RTMM_POOL_KMALLOC_ORDER2,
++	RTMM_POOL_NR
++};
++
++#define KMALLOC_POOL_ORDER2 2
++static inline bool rtmm_pool(const char *name)
++{
++	return false;
++}
++
++static inline bool rtmm_reclaim(const char *name)
++{
++	return false;
++}
++
++static inline int rtmm_reclaim_swappiness(void)
++{
++	return 60;
++}
++#endif

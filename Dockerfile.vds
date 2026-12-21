@@ -1,0 +1,72 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Reproducible Ubuntu 22.04 VDS Build Container
+# Guarantees identical toolchain, erofs-utils, e2fsdroid & Clang environment
+# regardless of the host Linux VDS distribution (Debian/Ubuntu/Arch/RHEL).
+# ==============================================================================
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    TZ=UTC
+
+RUN apt-get update -qq && apt-get install -y --no-install-recommends \
+    aria2 \
+    bc \
+    bison \
+    brotli \
+    build-essential \
+    ca-certificates \
+    cpio \
+    curl \
+    device-tree-compiler \
+    e2fsprogs \
+    erofs-utils \
+    file \
+    flex \
+    git \
+    jq \
+    kmod \
+    libelf-dev \
+    liblz4-tool \
+    libncurses-dev \
+    libssl-dev \
+    lz4 \
+    openjdk-17-jdk-headless \
+    openssl \
+    p7zip-full \
+    pahole \
+    pigz \
+    python3 \
+    python3-pip \
+    python3-protobuf \
+    rsync \
+    shellcheck \
+    simg2img \
+    android-sdk-libsparse-utils \
+    aapt \
+    apksigner \
+    zipalign \
+    apktool \
+    smali \
+    sudo \
+    tmux \
+    unzip \
+    wget \
+    xz-utils \
+    zip \
+    zlib1g-dev \
+    zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+COPY . /workspace
+
+RUN chmod +x /workspace/forge.sh /workspace/vds_quickstart.sh && \
+    if [ -f /workspace/kitchen/setup_vds.sh ]; then \
+        chmod +x /workspace/kitchen/setup_vds.sh && \
+        bash /workspace/kitchen/setup_vds.sh || true; \
+    fi
+
+ENTRYPOINT ["/workspace/forge.sh"]
+CMD ["--help"]

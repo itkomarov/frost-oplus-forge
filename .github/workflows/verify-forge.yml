@@ -1,0 +1,71 @@
+name: Verify Frost Forge Integrity & ShellCheck
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-forge-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Static, Unit & ShellCheck Suite (Ubuntu 22.04)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck & Python 3 runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3 \
+            shellcheck
+
+      - name: Verify AVB 2.0 vbmeta generator self-test
+        run: |
+          python3 ./flasher/vbmeta/make_vbmeta.py --self-test
+
+      - name: Run Forge verification suite
+        run: |
+          bash ./forge.sh verify
+
+      - name: Run ShellCheck across all shell scripts
+        run: |
+          set -euo pipefail
+          mapfile -d '' sh_files < <(
+            find . -type f -name '*.sh' \
+              -not -path './.git/*' \
+              -not -path './work/*' \
+              -not -path './out/*' \
+              -not -path './dist/*' \
+              -not -path './toolchain/*' \
+              -print0 | sort -z
+          )
+          echo "Checking ${#sh_files[@]} shell script(s) with shellcheck..."
+          printf '  - %s\n' "${sh_files[@]}"
+          shellcheck -x -P SCRIPTDIR -S warning "${sh_files[@]}"
+
+      - name: Validate Windows PowerShell flasher AST syntax
+        run: |
+          pwsh -NoProfile -Command '
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path "./flasher/flash_windows.ps1").Path,
+              [ref]$tokens,
+              [ref]$errors
+            )
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.ToString() }
+              exit 1
+            }
+            Write-Host "[PWSH-OK] flash_windows.ps1 parsed with 0 syntax errors."
+          '

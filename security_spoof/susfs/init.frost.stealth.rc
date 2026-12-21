@@ -1,0 +1,42 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Android Init Stealth & Verified Boot RC (frost)
+# Target : Xiaomi POCO C40 (JLQ JR510, Linux 5.4 + KernelSU-Next + SUSFS v2.4.0)
+# ==============================================================================
+
+on post-fs-data
+    # Apply SUSFS v2.4.0 uname/cmdline/mount hooks and green boot props
+    # before Zygote forks banking apps or Play Integrity attestation services
+    start frost_stealth_early
+
+on property:init.svc.adbd=running
+    # Cloak ro.debuggable=0 via resetprop -n after adbd has initialized
+    start frost_stealth_post_adb
+
+on property:sys.boot_completed=1
+    # Re-assert green verified boot state after vendor post-boot scripts
+    # and register FBE-decrypted /sdcard/TWRP & /data/media/0/TWRP SUSFS paths
+    start frost_stealth_late
+
+service frost_stealth_early /system/bin/sh /system/bin/frost_susfs_init.sh early
+    class core
+    user root
+    group root system shell
+    disabled
+    oneshot
+    seclabel u:r:init:s0
+
+service frost_stealth_post_adb /system/bin/sh /system/bin/frost_susfs_init.sh post-adb
+    class late_start
+    user root
+    group root system shell
+    disabled
+    oneshot
+    seclabel u:r:init:s0
+
+service frost_stealth_late /system/bin/sh /system/bin/frost_susfs_init.sh late
+    class late_start
+    user root
+    group root system shell
+    disabled
+    oneshot
+    seclabel u:r:init:s0

@@ -1,0 +1,38 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — JLQ JR510 Hardware Codec & CCodec Bridge
+# Target : Xiaomi POCO C40 (frost) — Android 12 (SDK 31) on VNDK 30 Vendor
+# SoC    : JLQ JR510 (4+4 Cortex-A55) + Hardware H.264/HEVC VPU + Mali-G52 MC1
+# ==============================================================================
+
+# Bridge Android 12 MediaCodec / CCodec cleanly to frost VNDK 30 OMX & C2 HALs.
+# Value 1 enables CCodec with OMX translation (avoiding 4 which forces C2-only
+# and breaks VNDK 30 OMX hardware decoders).
+debug.stagefright.ccodec=1
+debug.stagefright.omx_default_rank=0
+debug.stagefright.c2inputsurface=-1
+debug.stagefright.ccodec_delayed_params=1
+vendor.media.omx=1
+ro.IntermediateCodec.enable=true
+media.sf.omx-plugin=libstagefrighthw.so
+
+# Direct MediaCodecsXmlParser to load /system/etc/media_codecs_performance_frost.xml
+# so Cortex-A55 + JR510 VPU throughput hints take effect without modifying read-only /vendor.
+ro.media.xml_variant.codecs_performance=_frost
+
+# Core Stagefright extractor & container support for smooth 720p60 / 1080p60 playback
+media.stagefright.enable-player=true
+media.stagefright.enable-http=true
+media.stagefright.enable-aac=true
+media.stagefright.enable-qcp=true
+media.stagefright.enable-scan=true
+mmp.enable.3g2=true
+media.aac_51_output_enabled=true
+ro.media.recorder-max-base-layer-fps=60
+
+# Disable Oplus OSIE / Hyper-HDR / Video Super-Resolution post-processing shaders
+# that stall Mali-G52 MC1 or fail on missing Oplus display DSP HALs during 1080p60 video.
+ro.oplus.display.osie.support=0
+persist.sys.oplus.osie.support=0
+persist.sys.oplus.video.sr=0
+ro.oplus.video.hdr2sdr.support=0
+media.metrics.enabled=0

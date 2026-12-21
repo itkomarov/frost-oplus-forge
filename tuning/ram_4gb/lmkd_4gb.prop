@@ -1,0 +1,40 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Android 12 PSI LMKD Tuning (POCO C40 / 4GB RAM)
+# Target : Xiaomi POCO C40 (frost) — 4GB LPDDR4x + 2.5GB LZ4 ZRAM
+# Goal   : Aggressive anti-thrash stall recovery without premature app eviction
+# ==============================================================================
+
+# Enable Linux Pressure Stall Information (PSI) mode in Android 12 lmkd
+ro.lmk.use_psi=true
+ro.lmk.use_minfree_levels=false
+
+# Calibrated PSI stall thresholds (ms) for 8x Cortex-A55 + LPDDR4x
+ro.lmk.psi_partial_stall_ms=70
+ro.lmk.psi_complete_stall_ms=700
+ro.lmk.psi_scrit_complete_stall_ms=400
+
+# ZRAM swap & page-cache thrashing protection
+ro.lmk.thrashing_limit=30
+ro.lmk.thrashing_limit_decay=10
+ro.lmk.swap_util_max=90
+ro.lmk.swap_free_low_percentage=15
+
+# Fast single-kill recovery under heavy camera / gaming memory spikes
+ro.lmk.kill_heaviest_task=true
+ro.lmk.kill_timeout_ms=100
+ro.lmk.low=1001
+ro.lmk.medium=800
+ro.lmk.critical=0
+ro.lmk.critical_upgrade=false
+ro.lmk.upgrade_pressure=100
+ro.lmk.downgrade_pressure=100
+
+# Kernel atomic/high-order page reserve & Android 12 cached app ceiling for 4GB
+sys.sysctl.extra_free_kbytes=24576
+persist.sys.fw.bg_apps_limit=20
+ro.sys.fw.bg_apps_limit=20
+ro.config.max_starting_bg=8
+
+# Disable slow Oplus eMMC file-backed Virtual RAM (nandswap); use LPDDR4x ZRAM only
+persist.sys.oplus.nandswap.condition=false
+persist.sys.oplus.heimdall=false

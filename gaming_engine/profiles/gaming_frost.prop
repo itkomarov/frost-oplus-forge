@@ -1,0 +1,49 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Android 12 Gaming & Novatek Touch Sampling Props
+# Target : Xiaomi POCO C40 (frost) — JLQ JR510, Mali-G52 MC1, Novatek nt36xxx
+# ==============================================================================
+
+# Frost Hardware Game Engine (frost-gamed) Runtime Controls
+persist.frost.gamed.enable=1
+persist.frost.gamed.downscale=1
+persist.frost.gamed.default_scale=0.85
+persist.frost.gamed.touch_irq_cpu=7
+persist.frost.gamed.gpu_irq_cpu=6
+persist.frost.gamed.poll_sec=3
+persist.frost.profile=balanced
+
+# Android 12 GameManagerService & Oplus GameSpace / HyperBoost Integration
+ro.surface_flinger.game_default_frame_rate_override=60
+debug.graphics.game_default_frame_rate.disabled=0
+persist.device_config.game_overlay.enable=true
+persist.sys.oplus.game.hyperboost=1
+persist.sys.oplus.game.gpa=1
+ro.oplus.game.touch.boost=1
+persist.sys.cosa.enable=1
+
+# Novatek nt36xxx Digitizer & InputDispatcher Low-Latency Sampling
+windowsmgr.max_events_per_sec=240
+ro.min_pointer_dur=1
+ro.input.noresample=0
+touch.deviceType=touchScreen
+touch.orientationAware=1
+touch.size.calibration=geometric
+touch.pressure.calibration=amplitude
+touch.pressure.scale=0.001
+persist.vendor.touch.game_mode=1
+persist.sys.touch.sampling_boost=1
+
+# ARM Mali-G52 MC1 Bifrost Game Render Pipeline & Frame Pacing
+ro.hardware.egl=mali
+ro.hardware.vulkan=mali
+debug.egl.swapinterval=1
+debug.gralloc.gfx_ubwc_disable=0
+debug.hwui.use_hint_manager=true
+debug.sf.predict_hwc_composition_strategy=1
+debug.sf.treat_170m_as_srgb=1
+
+# Low-Latency Gaming Audio (AAudio MMAP & FastMixer Path)
+aaudio.mmap_policy=2
+aaudio.mmap_exclusive_policy=2
+aaudio.hw_burst_min_usec=2000
+audio.deep_buffer.media=false

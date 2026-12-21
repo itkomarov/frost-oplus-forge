@@ -1,0 +1,72 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Android Init Performance & ZRAM Trigger (frost)
+# Target : Xiaomi POCO C40 (JLQ JR510, 4GB LPDDR4x, 64GB eMMC 5.1)
+# ==============================================================================
+
+on early-init
+    # Silence verbose vendor kernel printk spam during early boot
+    write /proc/sys/kernel/printk "3 4 1 3"
+
+on post-fs
+    # Baseline VM dirty & watermark behavior before userdata/zygote heavy I/O
+    write /proc/sys/vm/page-cluster 0
+    write /proc/sys/vm/dirty_background_ratio 5
+    write /proc/sys/vm/dirty_ratio 15
+    write /proc/sys/vm/vfs_cache_pressure 120
+    write /proc/sys/vm/stat_interval 10
+
+on boot
+    # Early cpuset layout for smooth boot animation & SystemServer startup
+    write /dev/cpuset/top-app/cpus 0-7
+    write /dev/cpuset/foreground/cpus 0-6
+    write /dev/cpuset/background/cpus 0-2
+    write /dev/cpuset/system-background/cpus 0-3
+    # Initialize 2.5 GB LZ4 ZRAM before app preloading begins
+    start frost_zram_setup
+
+on property:sys.boot_completed=1
+    # Re-assert ZRAM + VM sysctls and apply JR510 CPU/Scheduler/eMMC tuning
+    # after stock vendor post-boot scripts finish running
+    write /proc/sys/kernel/printk "3 4 1 3"
+    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/page-cluster 0
+    write /proc/sys/vm/extra_free_kbytes 24576
+    write /dev/cpuset/top-app/cpus 0-7
+    write /dev/cpuset/foreground/cpus 0-6
+    write /dev/cpuset/background/cpus 0-2
+    write /dev/cpuset/system-background/cpus 0-3
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/hispeed_load 85
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_governor schedutil
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 10000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/hispeed_load 85
+    write /dev/cpuctl/top-app/cpu.uclamp.min 15
+    write /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 1
+    write /dev/stune/top-app/schedtune.boost 15
+    write /dev/stune/top-app/schedtune.prefer_idle 1
+    write /sys/block/mmcblk0/queue/read_ahead_kb 256
+    write /sys/block/mmcblk0/queue/nr_requests 64
+    write /sys/block/mmcblk0/queue/rq_affinity 2
+    write /sys/block/mmcblk0/queue/iostats 0
+    write /sys/block/mmcblk0/queue/add_random 0
+    start frost_zram_setup
+    start frost_jr510_perf
+
+service frost_zram_setup /system/bin/sh /system/bin/zram_4gb.sh
+    class main
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:init:s0
+
+service frost_jr510_perf /system/bin/sh /system/bin/jr510_sched_io.sh
+    class late_start
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:init:s0

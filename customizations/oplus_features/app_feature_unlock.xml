@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FROST OXYGEN/REALME FORGE — Oplus App-Features Flagship Unlock Pack
+  Target Destination: /my_product/etc/extension/com.oplus.app-features.xml
+  Device: Xiaomi POCO C40 (frost / JLQ JR510, 4GB RAM, Mali-G52 MC1, 720x1650)
+  Design: Unlocks 100% of RealmeUI 3.0 / OxygenOS 12.1 / ColorOS 12.1 flagship
+          UI & gaming features while keeping fast frosted-tint panel backgrounds
+          instead of heavy multi-pass Gaussian blur for locked 60 FPS on Mali-G52.
+-->
+<extend_features>
+    <!-- Smart Sidebar 2.0: Floating Bar, File Dock & Background Audio Stream -->
+    <app_feature name="com.oplus.smartsidebar" args="boolean:true" />
+    <app_feature name="com.oplus.smartsidebar.space.roulette.support" args="boolean:true" />
+    <app_feature name="com.oplus.smartsidebar.floating_bar.support" args="boolean:true" />
+    <app_feature name="com.oplus.smartsidebar.file_dock.support" args="boolean:true" />
+    <app_feature name="com.oplus.smartsidebar.background_stream.support" args="boolean:true" />
+    <app_feature name="com.oplus.floatassistant.air_view_enable" args="boolean:true" />
+    <app_feature name="com.oplus.floatassistant.assistive_ball_enable" args="boolean:true" />
+    <app_feature name="os.synergy.file_dock.enable" args="boolean:true" />
+
+    <!-- Flexible Windows / Freeform Mini-Window & Split-Screen for All Apps -->
+    <app_feature name="com.oplus.flexiblewindow.support" args="boolean:true" />
+    <app_feature name="com.oplus.zoomwindow.support" args="boolean:true" />
+    <app_feature name="com.oplus.zoomwindow.mini_window.support" args="boolean:true" />
+    <app_feature name="com.oplus.zoomwindow.double_tap_fullscreen" args="boolean:true" />
+    <app_feature name="com.oplus.splitscreen.force_all_apps" args="boolean:true" />
+    <app_feature name="com.oplus.splitscreen.two_finger_swipe_support" args="boolean:true" />
+    <app_feature name="com.android.launcher.flexible_window_entry" args="boolean:true" />
+
+    <!-- Pro Gamer / HyperBoost Game Toolkit (HUD, Voice Changer, Championship, Touch, Quick Startup) -->
+    <app_feature name="com.oplus.games.pro_gamer_mode" args="boolean:true" />
+    <app_feature name="com.oplus.games.fps_hud_support" args="boolean:true" />
+    <app_feature name="com.oplus.games.cpu_gpu_monitor" args="boolean:true" />
+    <app_feature name="com.oplus.games.voice_changer.support" args="boolean:true" />
+    <app_feature name="com.oplus.games.championship_mode" args="boolean:true" />
+    <app_feature name="com.oplus.games.touch_optimization" args="boolean:true" />
+    <app_feature name="com.oplus.games.bullet_notification" args="boolean:true" />
+    <app_feature name="com.oplus.games.quick_startup" args="boolean:true" />
+    <app_feature name="com.oplus.games.network_acceleration_dual" args="boolean:true" />
+    <app_feature name="com.oplus.cosa.gamemanagersdk.support" args="boolean:true" />
+    <app_feature name="com.oplus.hyperboost.gpa.support" args="boolean:true" />
+
+    <!-- Edge Lighting / Horizon Light, Fingerprint Styles, Lockscreen Clock, AOD & Omoji -->
+    <app_feature name="com.android.systemui.aod_horizon_light_support" args="boolean:true" />
+    <app_feature name="com.android.systemui.edge_lighting_pulse" args="boolean:true" />
+    <app_feature name="com.android.settings.fingerprint_anim_style_selector" args="boolean:true" />
+    <app_feature name="com.android.systemui.keyguard_clock_custom_pack" args="boolean:true" />
+    <app_feature name="com.oplus.aod.enable_personalization_pack" args="boolean:true" />
+    <app_feature name="com.oplus.aod.custom_sketch_portrait" args="boolean:true" />
+    <app_feature name="com.oplus.aod.energy_saving_lcd_mode" args="boolean:true" />
+    <app_feature name="com.oplus.omoji.support" args="boolean:true" />
+    <app_feature name="com.oplus.wallpapers.live_picker_unlock" args="boolean:true" />
+
+    <!-- Custom QS Shapes, Monet + Oplus Color Wheel, Icon Pull-Down, Icon Art+, Statusbar & Cloner -->
+    <app_feature name="com.android.systemui.qs_custom_tile_shape" args="boolean:true" />
+    <app_feature name="com.oplus.themestore.monet_color_wheel" args="boolean:true" />
+    <app_feature name="com.android.settings.custom_accent_color_picker" args="boolean:true" />
+    <app_feature name="com.android.launcher.ICON_PULL_DOWN_GESTURE" args="boolean:true" />
+    <app_feature name="com.android.launcher.ART_PLUS_ICON_CUSTOMIZER" args="boolean:true" />
+    <app_feature name="com.android.launcher.CUSTOM_GRID_LAYOUTS" args="boolean:true" />
+    <app_feature name="com.android.launcher.DOUBLE_TAP_TO_LOCK" args="boolean:true" />
+    <app_feature name="com.android.systemui.statusbar_network_speed_realtime" args="boolean:true" />
+    <app_feature name="com.android.systemui.statusbar_battery_style_selector" args="boolean:true" />
+    <app_feature name="com.oplus.multiapp.unlimited_cloner" args="boolean:true" />
+    <app_feature name="com.oplus.multiapp.max_clone_count" args="int:99" />
+    <app_feature name="com.oplus.quickreturn.bubble_support" args="boolean:true" />
+    <app_feature name="com.android.settings.dc_dimming_toggle_support" args="boolean:true" />
+    <app_feature name="com.oplus.eyeprotect.dc_backlight_ui" args="boolean:true" />
+
+    <!-- Mali-G52 Zero-Lag Compositor Policy: Fast Frosted-Tint Panels, Zero Multi-Pass Gaussian Blur -->
+    <app_feature name="com.android.systemui.paneltint_fast_frosted" args="boolean:true" />
+    <app_feature name="com.oplus.uxdesign.lightweight_translucent_tint" args="boolean:true" />
+    <app_feature name="com.android.launcher.folder_fast_tint_bg" args="boolean:true" />
+    <app_feature name="com.android.systemui.gauss_blur_disabled" args="boolean:true" />
+    <app_feature name="com.oplus.systemui.qs_heavy_kawase_blur" args="boolean:false" />
+    <app_feature name="com.android.launcher.gauss_blur_LiveWallpaper" args="boolean:false" />
+</extend_features>

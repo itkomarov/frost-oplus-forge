@@ -1,0 +1,150 @@
+{
+  "profile_id": "coloros12_full",
+  "display_name": "ColorOS 12.1 — Full OPPO Flagship Aesthetics Edition",
+  "brand": "OPPO",
+  "ui_flavor": "coloros",
+  "ui_version": "V12.1",
+  "oplus_rom_version": "V12.1",
+  "android_version": "12",
+  "android_sdk": 31,
+  "recommended_donors": [
+    {
+      "device_name": "OPPO Reno6 5G",
+      "model_code": "CPH2251",
+      "recommended_builds": [
+        "CPH2251_11_C.20",
+        "PEQM00_11_C.16",
+        "PEQM00_11_C.21"
+      ],
+      "soc_family": "MT6877",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "Global/CN ColorOS 12.1 on ARM Mali GPU with full Aquamorphic/Acrylic icon styling, Omoji, Smart Sidebar, and ColorOS Wallpapers."
+    },
+    {
+      "device_name": "OPPO Reno7 5G",
+      "model_code": "CPH2371",
+      "recommended_builds": [
+        "CPH2371_11_A.17",
+        "PFJM10_11_C.10"
+      ],
+      "soc_family": "MT6877V",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "Native ColorOS 12.1 build with rich OPPO theme engine and smooth Air Gestures / Flexible Windows."
+    },
+    {
+      "device_name": "OPPO Find X3 Lite",
+      "model_code": "CPH2145",
+      "recommended_builds": [
+        "CPH2145_11_C.21",
+        "CPH2145_11_C.24"
+      ],
+      "soc_family": "SM7250",
+      "archive_types": [
+        "ota_payload_zip",
+        "super_img"
+      ],
+      "notes": "European Global ColorOS 12.1 build with clean Google Play integration and full OPPO customization suite."
+    }
+  ],
+  "stock_base": {
+    "device": "frost",
+    "model": "POCO C40",
+    "recommended_build": "V13.0.17.0.RGFRUXM",
+    "vndk_version": "30",
+    "expected_partitions": [
+      "boot",
+      "system",
+      "system_ext",
+      "product",
+      "vendor"
+    ]
+  },
+  "expected_partitions": [
+    "system",
+    "system_ext",
+    "product",
+    "my_product",
+    "my_stock",
+    "my_heytap",
+    "my_region",
+    "my_bigball",
+    "my_manifest"
+  ],
+  "optional_partitions": [
+    "my_carrier",
+    "my_company",
+    "my_engineering",
+    "odm"
+  ],
+  "vndk_bridge": {
+    "enabled": true,
+    "target_vndk_version": "30",
+    "donor_sdk_version": "31",
+    "inject_vndk30_apex_from_stock": true,
+    "patch_linkerconfig": true,
+    "clean_first_stage_fstab": true,
+    "strip_donor_hardware_hals": true,
+    "bridge_props": {
+      "ro.vndk.version": "30",
+      "ro.product.vndk.version": "30",
+      "ro.vndk.lite": "false",
+      "ro.product.first_api_level": "30",
+      "ro.board.first_api_level": "30",
+      "ro.board.api_level": "30",
+      "persist.sys.disable_rescue": "true",
+      "ro.control_privapp_permissions": "log"
+    }
+  },
+  "build_prop_overrides": {
+    "common_identity": {
+      "ro.product.device": "frost",
+      "ro.product.name": "frost_global",
+      "ro.product.model": "POCO C40",
+      "ro.product.brand": "POCO",
+      "ro.product.manufacturer": "Xiaomi",
+      "ro.product.marketname": "POCO C40",
+      "ro.build.product": "frost",
+      "ro.sf.lcd_density": "320",
+      "ro.surface_flinger.primary_display_orientation": "ORIENTATION_0",
+      "persist.sys.qcom-brightness": "2047"
+    },
+    "partition_identity_namespaces": [
+      "system",
+      "system_ext",
+      "product",
+      "odm"
+    ],
+    "ui_flavor_props": {
+      "ro.oplus.version.base": "V12.1",
+      "ro.build.version.oplusrom": "V12.1",
+      "ro.build.version.oplusrom.display": "ColorOS 12.1 | Frost Forge",
+      "ro.oppo.version": "V12.1",
+      "ro.oplus.image.my_product.type": "coloros_full_frost",
+      "ro.oplus.display.screen.heteromorphism": "0",
+      "persist.sys.oplus.anim_level": "2",
+      "ro.oplus.uxdesign.flavor": "coloros"
+    },
+    "delete_keys": [
+      "ro.hardware.egl",
+      "ro.hardware.vulkan",
+      "ro.hardware.gralloc",
+      "ro.hardware.hwcomposer",
+      "ro.hardware.sensors",
+      "ro.soc.manufacturer",
+      "ro.soc.model",
+      "ro.board.platform",
+      "ro.UnderScreenFingerprint",
+      "persist.vendor.fingerprint.optical",
+      "ro.oplus.display.rc.size",
+      "ro.surface_flinger.use_content_detection_for_refresh_rate",
+      "ro.surface_flinger.set_idle_timer_ms",
+      "ro.surface_flinger.set_touch_timer_ms"
+    ]
+  }
+}

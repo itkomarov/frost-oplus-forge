@@ -1,0 +1,15 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Pre-Packaged KernelSU-Next Module Auto-Deployer
+# Installs /system/etc/ksu_modules/frost_control_center.zip into
+# /data/adb/modules/frost_control_center on first boot after userdata decrypts.
+# ==============================================================================
+
+service frost_ksumods /system/bin/sh /system/bin/frost-install-ksumods.sh
+    class late_start
+    user root
+    group root system shell
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start frost_ksumods

@@ -1,0 +1,37 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — Camera2 HAL3 & Sensor Compatibility Pack
+# Target : Xiaomi POCO C40 (frost) — 13MP Main + 2MP Depth + 5MP Front
+# Vendor : JLQ JR510 VNDK 30 Camera Provider + QTI PostProc 1.0
+# ==============================================================================
+
+# Enable full Camera2 API (HAL3) & Zero-Shutter-Lag for GCam Go / OpenCamera / Oplus
+persist.vendor.camera.HAL3.enabled=1
+persist.camera.HAL3.enabled=1
+camera.disable_zsl_mode=0
+persist.vendor.camera.zsl.mode=1
+ro.camera.req.fmq.size=1048576
+
+# Expose auxiliary depth lens safely to system & GCam packages
+persist.vendor.camera.expose.aux=1
+camera.aux.packagelist=org.codeaurora.snapcam,com.android.camera,com.oplus.camera,com.oneplus.camera,com.google.android.GoogleCameraEng,com.google.android.apps.cameralite
+vendor.camera.aux.packagelist=org.codeaurora.snapcam,com.android.camera,com.oplus.camera,com.oneplus.camera,com.google.android.GoogleCameraEng,com.google.android.apps.cameralite
+persist.vendor.camera.privapp.list=org.codeaurora.snapcam,com.android.camera,com.oplus.camera,com.oneplus.camera
+
+# Disable unsupported Oplus 10-bit HEIF & APS (Algo Process Service) proprietary
+# vendor tags so stock, Oplus, and GCam Go cameras never crash on capture/JPEG save.
+ro.oplus.camera.10bit.heic.support=0
+persist.sys.oplus.camera.heic_10bit=0
+ro.oplus.image.heic_encode.support=0
+ro.oplus.camera.aps.support=0
+persist.vendor.oplus.camera.aps.enable=0
+persist.camera.aps.enable=0
+persist.sys.oplus.camera.aps.preview=0
+persist.sys.oplus.camera.vendortag.fallback=1
+ro.oplus.camera.quick.launch.support=0
+ro.oplus.camera.hal.memory.opt=1
+
+# Prevent missing vendor gyro-EIS stream crash during 1080p30 video recording
+persist.camera.eis.enable=0
+persist.camera.stats.test=0
+media.recorder.show_manufacturer_and_model=true
+ro.frost.camera.sensors=rear_main_13mp,rear_depth_2mp,front_5mp

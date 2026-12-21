@@ -1,0 +1,67 @@
+# ==============================================================================
+# FROST OXYGEN/REALME FORGE — POCO C40 (frost) Hardware Game Boost Registry
+# Target Hardware: JLQ JR510 (4+4 Cortex-A55 @ 2.0/1.5 GHz) + ARM Mali-G52 MC1
+# Display Native : 720x1650 (HD+ @ 60 Hz) | RAM: 4 GB LPDDR4x + LZ4 ZRAM
+#
+# Schema: <package_name>|<downscale_factor>|<target_fps>|<boost_tier>
+#   - downscale_factor : Android 12 GameManager render scale when
+#                        persist.frost.gamed.downscale=1 (0.75..1.00)
+#   - target_fps       : Target frame pacing ceiling (60 on frost 60Hz panel)
+#   - boost_tier       : heavy | competitive | medium | light
+# ==============================================================================
+
+# --- Battle Royale & Tactical Shooters ---
+com.tencent.ig|0.85|60|heavy
+com.pubg.imobile|0.85|60|heavy
+com.pubg.krmobile|0.85|60|heavy
+com.vng.pubgmobile|0.85|60|heavy
+com.rekoo.pubgm|0.85|60|heavy
+com.tencent.iglite|0.90|60|competitive
+com.activision.callofduty.shooter|0.85|60|heavy
+com.garena.game.codm|0.85|60|heavy
+com.dts.freefireth|0.90|60|competitive
+com.dts.freefiremax|0.85|60|heavy
+com.axlebolt.standoff2|0.90|60|competitive
+com.Valve.CounterStrike|0.85|60|competitive
+com.valvesoftware.source|0.85|60|competitive
+com.criticalforceentertainment.criticalops|0.90|60|competitive
+com.arena.breakout|0.80|60|heavy
+com.proxima.dfm|0.80|60|heavy
+com.madfingergames.legends|0.85|60|heavy
+
+# --- MOBA, Brawl & Competitive Strategy ---
+com.supercell.brawlstars|1.00|60|competitive
+com.supercell.clashroyale|1.00|60|light
+com.supercell.clashofclans|1.00|60|light
+com.mobile.legends|0.90|60|competitive
+com.riotgames.league.wildrift|0.85|60|competitive
+
+# --- Open-World RPG, Sandbox & Heavy 3D ---
+com.miHoYo.GenshinImpact|0.75|60|heavy
+com.HoYoverse.hkrpgoversea|0.80|60|heavy
+com.HoYoverse.Nap|0.75|60|heavy
+com.kurogame.wutheringwaves.global|0.75|60|heavy
+com.roblox.client|0.85|60|heavy
+com.mojang.minecraftpe|0.90|60|medium
+
+# --- Vehicular Combat, Racing & Sports ---
+net.wargaming.wot.blitz|0.85|60|heavy
+ru.lesta.tanksblitz|0.85|60|heavy
+com.gaijin.xmb|0.80|60|heavy
+com.carxtech.sr|0.80|60|heavy
+com.carxtech.carxdriftracing2|0.85|60|heavy
+com.gameloft.android.ANMP.GloftA9HM|0.85|60|heavy
+com.ea.gp.fifamobile|0.85|60|heavy
+jp.konami.pesam|0.85|60|heavy
+
+# --- Fighting, Arcade & RU/CIS Multiplayer RP ---
+com.nekki.shadowfight3|0.90|60|medium
+com.nekki.shadowfightarena|0.85|60|heavy
+com.robtopx.geometryjump|1.00|60|competitive
+com.chillroom.soulknight|1.00|60|light
+com.innersloth.spacemafia|1.00|60|light
+com.kitkagames.fallbuddies|0.90|60|medium
+com.br.top|0.85|60|heavy
+com.matreshkarp.game|0.85|60|heavy
+com.arizona.game|0.85|60|heavy
+com.grandmobile.game|0.85|60|heavy
