@@ -322,9 +322,6 @@ MAKE_ARGS=(
     "KBUILD_BUILD_HOST=forge"
     "KCFLAGS=-D__ANDROID_COMMON_KERNEL__ -Wno-error -Wno-strict-prototypes -Wno-vla-extension"
 )
-if command -v arm-linux-gnueabi-as >/dev/null 2>&1; then
-    MAKE_ARGS+=("CROSS_COMPILE_COMPAT=arm-linux-gnueabi-")
-fi
 
 prepare_sources_and_patches
 configure_and_verify_dotconfig

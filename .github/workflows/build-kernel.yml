@@ -62,7 +62,6 @@ jobs:
             rsync \
             xz-utils \
             gcc-aarch64-linux-gnu \
-            gcc-arm-linux-gnueabi \
             build-essential
 
       - name: Cache AOSP clang-r416183b toolchain
