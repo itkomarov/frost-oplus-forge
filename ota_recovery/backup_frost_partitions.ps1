@@ -434,50 +434,50 @@ try {
     $efsQuoted  = ($backedUpEfs  | ForEach-Object { "`"$_`"" }) -join ", "
     $bootQuoted = ($backedUpBoot | ForEach-Object { "`"$_`"" }) -join ", "
 
-    $restorePs1Content = @"
+    $restorePs1Content = @'
 #Requires -Version 5.1
 param(
     [ValidateSet("boot", "efs", "all")]
-    [string]`$Mode = "boot",
-    [switch]`$Yes
+    [string]$Mode = "boot",
+    [switch]$Yes
 )
-`$ErrorActionPreference = "Stop"
-`$BackupDir = Split-Path -Parent `$MyInvocation.MyCommand.Path
-`$EfsList  = @($efsQuoted)
-`$BootList = @($bootQuoted)
+$ErrorActionPreference = "Stop"
+$BackupDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$EfsList  = @(__EFS_LIST__)
+$BootList = @(__BOOT_LIST__)
 
 Write-Host "[RESTORE] Verifying SHA256SUMS.txt before flashing..." -ForegroundColor Cyan
-Get-Content (Join-Path `$BackupDir "SHA256SUMS.txt") | ForEach-Object {
-    `$line = `$_.Trim()
-    if (-not `$line) { return }
-    `$parts = `$line -split '\s+', 2
-    `$expected = `$parts[0].ToLowerInvariant()
-    `$rel = `$parts[1] -replace '/', [IO.Path]::DirectorySeparatorChar
-    `$full = Join-Path `$BackupDir `$rel
-    `$actual = (Get-FileHash -LiteralPath `$full -Algorithm SHA256).Hash.ToLowerInvariant()
-    if (`$actual -ne `$expected) {
-        throw "SHA-256 mismatch on `$rel (expected `$expected, got `$actual)"
+Get-Content (Join-Path $BackupDir "SHA256SUMS.txt") | ForEach-Object {
+    $line = $_.Trim()
+    if (-not $line) { return }
+    $parts = $line -split '\s+', 2
+    $expected = $parts[0].ToLowerInvariant()
+    $rel = $parts[1] -replace '/', [IO.Path]::DirectorySeparatorChar
+    $full = Join-Path $BackupDir $rel
+    $actual = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actual -ne $expected) {
+        throw "SHA-256 mismatch on $rel (expected $expected, got $actual)"
     }
 }
 Write-Host "[OK] All backup images passed SHA-256 verification." -ForegroundColor Green
 
-if (-not `$Yes) {
-    `$ans = Read-Host "Restore partitions in mode '`$Mode'? Type YES to confirm"
-    if (`$ans -ne "YES") { throw "Aborted by user." }
+if (-not $Yes) {
+    $ans = Read-Host "Restore partitions in mode '$Mode'? Type YES to confirm"
+    if ($ans -ne "YES") { throw "Aborted by user." }
 }
 
-`$adbState = ""
-try { `$adbState = (& adb get-state 2>`$null).Trim() } catch {}
+$adbState = ""
+try { $adbState = (& adb get-state 2>$null).Trim() } catch {}
 
-if (`$Mode -eq "boot" -and `$adbState -ne "recovery") {
-    `$fbDevs = (& fastboot devices 2>`$null)
-    if (`$fbDevs) {
-        foreach (`$p in `$BootList) {
-            `$img = Join-Path `$BackupDir "partitions\`$p.img"
-            if (Test-Path -LiteralPath `$img) {
-                Write-Host "[FASTBOOT] Flashing `$p..." -ForegroundColor Cyan
-                & fastboot flash `$p `$img
-                if (`$LASTEXITCODE -ne 0) { throw "fastboot flash failed on `$p" }
+if ($Mode -eq "boot" -and $adbState -ne "recovery") {
+    $fbDevs = (& fastboot devices 2>$null)
+    if ($fbDevs) {
+        foreach ($p in $BootList) {
+            $img = Join-Path $BackupDir "partitions\$p.img"
+            if (Test-Path -LiteralPath $img) {
+                Write-Host "[FASTBOOT] Flashing $p..." -ForegroundColor Cyan
+                & fastboot flash $p $img
+                if ($LASTEXITCODE -ne 0) { throw "fastboot flash failed on $p" }
             }
         }
         Write-Host "[OK] Boot partitions restored via Fastboot." -ForegroundColor Green
@@ -485,30 +485,30 @@ if (`$Mode -eq "boot" -and `$adbState -ne "recovery") {
     }
 }
 
-if (`$adbState -ne "recovery") {
+if ($adbState -ne "recovery") {
     throw "Connect POCO C40 in TWRP / OrangeFox Recovery (ADB recovery state) to restore partitions!"
 }
 
-function Restore-TwrpPartition([string]`$PartName) {
-    `$img = Join-Path `$BackupDir "partitions\`$PartName.img"
-    if (-not (Test-Path -LiteralPath `$img)) { return }
-    Write-Host "[TWRP-ADB] Writing `$PartName.img..." -ForegroundColor Cyan
-    & adb push `$img "/tmp/restore_`$PartName.img" | Out-Null
-    if (`$LASTEXITCODE -ne 0) { throw "adb push failed for `$PartName" }
-    `$cmd = "blk=``$(readlink -f /dev/block/by-name/`$PartName 2>/dev/null || readlink -f /dev/block/bootdevice/by-name/`$PartName); [ -n ```"`$blk```" ] && blockdev --setrw ```"`$blk```" 2>/dev/null || true; dd if=/tmp/restore_`$PartName.img of=```"`$blk```" bs=1048576 conv=fsync && rm -f /tmp/restore_`$PartName.img"
-    & adb shell `$cmd
-    if (`$LASTEXITCODE -ne 0) { throw "dd write failed for `$PartName in TWRP" }
+function Restore-TwrpPartition([string]$PartName) {
+    $img = Join-Path $BackupDir "partitions\$PartName.img"
+    if (-not (Test-Path -LiteralPath $img)) { return }
+    Write-Host "[TWRP-ADB] Writing $PartName.img..." -ForegroundColor Cyan
+    & adb push $img "/tmp/restore_$PartName.img" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "adb push failed for $PartName" }
+    $cmd = 'blk=$(readlink -f /dev/block/by-name/__PART__ 2>/dev/null || readlink -f /dev/block/bootdevice/by-name/__PART__); [ -n "$blk" ] && blockdev --setrw "$blk" 2>/dev/null || true; dd if=/tmp/restore___PART__.img of="$blk" bs=1048576 conv=fsync && rm -f /tmp/restore___PART__.img'.Replace('__PART__', $PartName)
+    & adb shell $cmd
+    if ($LASTEXITCODE -ne 0) { throw "dd write failed for $PartName in TWRP" }
 }
 
-if (`$Mode -eq "efs" -or `$Mode -eq "all") {
-    foreach (`$p in `$EfsList) { Restore-TwrpPartition `$p }
+if ($Mode -eq "efs" -or $Mode -eq "all") {
+    foreach ($p in $EfsList) { Restore-TwrpPartition $p }
 }
-if (`$Mode -eq "boot" -or `$Mode -eq "all") {
-    foreach (`$p in `$BootList) { Restore-TwrpPartition `$p }
+if ($Mode -eq "boot" -or $Mode -eq "all") {
+    foreach ($p in $BootList) { Restore-TwrpPartition $p }
 }
 & adb shell "sync" | Out-Null
-Write-Host "[OK] Restore (`$Mode) completed." -ForegroundColor Green
-"@
+Write-Host "[OK] Restore ($Mode) completed." -ForegroundColor Green
+'@.Replace('__EFS_LIST__', $efsQuoted).Replace('__BOOT_LIST__', $bootQuoted)
     [System.IO.File]::WriteAllBytes((Join-Path $OutDir "restore_backup.ps1"), $utf8NoBom.GetBytes($restorePs1Content))
 
     # Also generate Linux/macOS restore_backup.sh (strict LF) inside the backup folder
