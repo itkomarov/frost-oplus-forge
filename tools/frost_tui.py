@@ -500,7 +500,7 @@ def render_dashboard(
     lines.append(box_sep(inner_w, pal))
 
     # Section 4: Interactive Russian Menu
-    lines.append(box_line(f"{pal.bold}МЕНЮ ДЕЙСТВИЙ (выберите номер 1–7 или 0 для выхода):{pal.reset}", inner_w, pal))
+    lines.append(box_line(f"{pal.bold}МЕНЮ ДЕЙСТВИЙ (выберите номер 1–8 или 0 для выхода):{pal.reset}", inner_w, pal))
     menu_rows = [
         ("1", "Подготовить VDS", "./forge.sh setup-vds"),
         ("2", "Проверить донорскую прошивку перед сборкой", "tools/verify_donor.py"),
@@ -509,6 +509,7 @@ def render_dashboard(
         ("5", "ПОЛНАЯ СБОРКА ПРОШИВКИ ПОД КЛЮЧ", "./forge.sh all"),
         ("6", "Прогнать автотесты репозитория", "./forge.sh verify"),
         ("7", "Поднять HTTP-сервер раздачи dist/ с одноразовым токеном в URL (скачать в браузере на ПК)", ""),
+        ("8", "Скачать готовое ядро 5.4.242 из GitHub Releases (включает --skip-kernel)", "tools/download_prebuilt_kernel.py"),
         ("0", "Выход из панели управления", "q / exit"),
     ]
     for num, label, cmd_hint in menu_rows:
@@ -959,7 +960,7 @@ def interactive_loop(session_file: Path, pal: Palette, http_port: int) -> int:
         print(render_dashboard(env, host, artifacts, session, pal))
 
         try:
-            choice = input(f"\n{pal.cyan}FROST-VDS>{pal.reset} Ваш выбор [1-7, 0=выход]: ").strip().lower()
+            choice = input(f"\n{pal.cyan}FROST-VDS>{pal.reset} Ваш выбор [1-8, 0=выход]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             print("\nВыход из панели управления.")
             return 0
@@ -999,8 +1000,15 @@ def interactive_loop(session_file: Path, pal: Palette, http_port: int) -> int:
             chosen_port = int(raw_port) if raw_port.isdigit() and 1 <= int(raw_port) <= 65535 else http_port
             serve_dist_one_time(dist_dir, chosen_port, pal)
             _pause_return()
+        elif choice == "8":
+            rc = subprocess.call([sys.executable, str(FORGE_ROOT / "tools" / "download_prebuilt_kernel.py")], cwd=str(FORGE_ROOT))
+            if rc == 0:
+                session.skip_kernel = True
+                session.save(session_file)
+                print(f"{pal.green}[OK] Предсобранное ядро загружено; режим --skip-kernel включён для п.5!{pal.reset}")
+            _pause_return()
         else:
-            print(f"{pal.yellow}Неизвестный пункт '{choice}'. Введите цифру от 0 до 7.{pal.reset}")
+            print(f"{pal.yellow}Неизвестный пункт '{choice}'. Введите цифру от 0 до 8.{pal.reset}")
             time.sleep(0.9)
 
 
