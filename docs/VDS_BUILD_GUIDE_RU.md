@@ -130,15 +130,16 @@ scp "D:\Firmwares\frost_ru_global_images_V13.0.17.0.RGFRUXM.tgz" root@<IP_ВАШ
 3. **`hal-pack`** — сборка пакета драйверных фиксов `frost` (исправленный `libhubconnection-flush-fixed.so`, Bluetooth audio policy, keylayout сканера отпечатка, `init.frost.fixes.rc`, `init.frost.oplus_mounts.rc`, SELinux CIL и блобы `IMS/VoLTE` + `FM`).
 4. **`port-rom`** — сплющивание разделов `system` + `system_ext` + `product` + всех 9 разделов Oplus `my_*` в единый System-as-Root каталог `work/staging_system`, проброс моста `VNDK 30` (`com.android.vndk.v30.apex`) и наложение `hal-pack`.
 5. **`smali-patch`** — декомпиляция `framework.jar`, `services.jar` и `OplusSystemUI.apk`, внедрение байткод-патчей (отключение тяжёлого QS-блюра, снятие проверок подписи APK/даунгрейда, убийство телеметрии Oplus, фикс `LockSettings` под `VNDK 30`) и обратная сборка с выравниванием `zipalign`.
-6. **`tuning`** — калибровка PSI LMKD и ZRAM 2.5 ГБ (`lz4`) под 4 ГБ ОЗУ, настройки Mali-G52, Cortex-A55 ART, планировщика `schedutil` и удаление ~80+ мусорных пакетов.
-7. **`custom-mods`** — внедрение XML-разблокировок флагманских функций Oplus, компиляция и подпись статических RRO-оверлеев (`FrostFrameworkOverlay`, `FrostSystemUIOverlay`) и упаковка модуля **Frost Control Center WebUI** для KernelSU-Next.
+6. **`tuning` + `media-dsp` + `connectivity` + `power-thermal` + `gaming` + `stealth`** — калибровка PSI LMKD и ZRAM 2.5 ГБ (`lz4`) под 4 ГБ ОЗУ, настройки Mali-G52, Cortex-A55 ART, аппаратных видеокодеков 1080p60, звука `sia81xx`, стека `TCP BBR + fq` + VoLTE РФ/СНГ, быстрой зарядки 18 Вт (`sgm4154x` + Deep Doze), демона `frost-gamed`, стелс-модуля SUSFS v2.4.0 и удаление ~80+ мусорных пакетов.
+7. **`custom-mods` + `ui-pack`** — внедрение XML-разблокировок 90 флагманских функций Oplus, компиляция статических RRO-оверлеев (`FrostFrameworkOverlay`, `FrostSystemUIOverlay`), генерация 60fps Cyber-Neon `bootanimation.zip` + звуков UI и упаковка модуля **Frost Control Center WebUI** для KernelSU-Next.
 8. **`repack`** — перепаковка `out/boot.img` (Boot Header v3, `lz4_legacy` ramdisk), генерация `out/vbmeta.img` (`AVB0`, `flags=0x03`) и сборка сжатого sparse-образа `out/system.img` с точными SELinux-метками через `mke2fs` + `e2fsdroid` + `resize2fs -M` + `img2simg`.
-9. **`package`** — формирование готового релизного ZIP-архива в папке **`dist/`** вместе с `flash_windows.ps1`, `flash_linux.sh`, инструкцией восстановления и `SHA256SUMS.txt`.
+9. **`package`** — формирование готового релизного Fastbootd ZIP-архива **и** прошиваемого TWRP/OrangeFox ZIP-архива в папке **`dist/`** вместе с `flash_windows.ps1`, `flash_linux.sh`, инструкцией восстановления и `SHA256SUMS.txt`.
 
-### Полезные команды поэтапного запуска (при кастомной доработке)
-Если ядро уже собрано в `out/kernel/Image.gz` и вы хотите пересобрать другой профиль донора без повторной компиляции ядра, добавьте флаг `--skip-kernel`:
+### Полезные команды поэтапного запуска и ускорение за счёт готового ядра (`--skip-kernel`)
+Если вы скачали предсобранное ядро из GitHub Releases одной командой (`python3 tools/download_prebuilt_kernel.py`) или ядро уже лежит в `out/kernel/Image.gz`, добавьте флаг `--skip-kernel` (экономит ~10 минут аренды VDS!):
 
 ```bash
+python3 tools/download_prebuilt_kernel.py
 ./forge.sh all \
   --skip-kernel \
   --profile oxygenos12_clean \
