@@ -1,0 +1,344 @@
+diff --git a/drivers/cpufreq/cpufreq.c b/drivers/cpufreq/cpufreq.c
+--- a/drivers/cpufreq/cpufreq.c
++++ b/drivers/cpufreq/cpufreq.c
+@@ -1513,7 +1513,8 @@
+ 	if (cpufreq_driver->ready)
+ 		cpufreq_driver->ready(policy);
+ 
+-	if (cpufreq_thermal_control_enabled(cpufreq_driver))
++	/* Register cpufreq cooling only for a new policy */
++	if (new_policy && cpufreq_thermal_control_enabled(cpufreq_driver))
+ 		policy->cdev = of_cpufreq_cooling_register(policy);
+ 
+ 	pr_debug("initialization complete\n");
+@@ -1607,11 +1608,6 @@
+ 		goto unlock;
+ 	}
+ 
+-	if (cpufreq_thermal_control_enabled(cpufreq_driver)) {
+-		cpufreq_cooling_unregister(policy->cdev);
+-		policy->cdev = NULL;
+-	}
+-
+ 	if (cpufreq_driver->stop_cpu)
+ 		cpufreq_driver->stop_cpu(policy);
+ 
+@@ -1654,6 +1650,15 @@
+ 	remove_cpu_dev_symlink(policy, dev);
+ 
+ 	if (cpumask_empty(policy->real_cpus)) {
++		/*
++		 * Unregister cpufreq cooling once all the CPUs of the policy are
++		 * removed.
++		 */
++		if (cpufreq_thermal_control_enabled(cpufreq_driver)) {
++			cpufreq_cooling_unregister(policy->cdev);
++			policy->cdev = NULL;
++		}
++
+ 		/* We did light-weight exit earlier, do full tear down now */
+ 		if (cpufreq_driver->offline)
+ 			cpufreq_driver->exit(policy);
+diff --git a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c b/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c
+--- a/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c
++++ b/drivers/soc/jlq/audio-kernel/asoc/msm-pcm-routing-v2.c
+@@ -1173,6 +1173,25 @@
+ EXPORT_SYMBOL(jlq_adsp_caldata_update);
+ 
+ 
++static void msm_pcm_routing_apply_matrix(struct route_payload *route)
++{
++	/* FM capture is driven by ASM_STREAM_FM_RECORD and the firmware's FM
++	 * recording worker. There is no registered AVCore TX stream 7. Sending
++	 * its CONNECT/DISCONNECT to the physical FM reader is rejected by the
++	 * firmware. Keep the host FE/BE bookkeeping, but do not submit this
++	 * unsupported AVCore route. The reader's lifetime is shared with FM
++	 * playback and is protected separately in be_has_fe_check().
++	 */
++	if (route->fdai_id == JLQ_FRONTEND_DAI_TX_FM_RECORED &&
++	    route->bdai_id == JLQ_BACKEND_DAI_TX_FM) {
++		pr_debug("%s: FM recording uses the dedicated ASM capture path\n",
++			 __func__);
++		return;
++	}
++
++	adm_matrix_map(route);
++}
++
+ static void msm_pcm_routing_build_matrix(int fedai_id,int session_type)
+ {
+ 	int i;
+@@ -1201,7 +1220,7 @@
+ 			pr_info("%s: =CONNECT= fe 0x%X to be 0x%X\n",
+ 				     __func__, route.fdai_id,route.bdai_id);
+ 
+-			adm_matrix_map(&route);
++			msm_pcm_routing_apply_matrix(&route);
+ 
+ 			if(fedai_id == MSM_FRONTEND_DAI_MULTIMEDIA9){break;}
+ 		}
+@@ -1221,7 +1240,15 @@
+         }
+     }
+ 
+-    if(!is_fm && p_fm_info->opened && be_id == p_fm_info->fm_rx_beid){
++    /* Recording can release its last host FE while FM playback still owns
++     * both back ends. Closing the TX reader here makes the DSP reject the
++     * close but clear its active flag, so the later FM shutdown cannot
++     * destroy its task before VoIP reuses the low-power heap. Only the FM
++     * owner may release these back ends while FM is open.
++     */
++    if (!is_fm && p_fm_info->opened &&
++        (be_id == p_fm_info->fm_rx_beid ||
++         be_id == p_fm_info->fm_tx_beid)) {
+         pr_info("%s: be 0x%X still used by FM\n",__func__,jlqaudio_get_dsp_be_id(msm_bedais[be_id].port_id));
+         return true;
+     }
+@@ -1256,7 +1283,7 @@
+ 			pr_info("%s: =DISCONNECT= fe 0x%X with be 0x%X\n",
+ 						__func__, route.fdai_id,route.bdai_id);
+ 
+-			adm_matrix_map(&route);
++			msm_pcm_routing_apply_matrix(&route);
+ 
+ 			clear_bit(fedai_id, &msm_bedais[i].fe_sessions[0]);
+ 			if(!be_has_fe_check(i,false)){
+@@ -1411,7 +1438,7 @@
+ 
+ 			pr_info("%s: =CONNECT= fe %x to be %x\n",__func__,
+ 				     route.fdai_id,route.bdai_id);
+-		    adm_matrix_map(&route);
++		    msm_pcm_routing_apply_matrix(&route);
+ 		}
+ 	} else {
+ 		if (!test_bit(val, &msm_bedais[reg].fe_sessions[0])) {
+@@ -1428,7 +1455,7 @@
+ 
+ 			pr_info("%s: =DISCONNECT= fe 0x%X with be 0x%X\n",__func__,
+ 				     route.fdai_id,route.bdai_id);
+-		    adm_matrix_map(&route);
++		    msm_pcm_routing_apply_matrix(&route);
+ 		    if(!be_has_fe_check(reg,false)){
+ 		        afe_close_port(msm_bedais[reg].port_id);
+ 		    }
+@@ -1572,7 +1599,7 @@
+ 
+ 			pr_info("%s: =CONNECT= fe %d to be %d\n",__func__,
+ 				     route.fdai_id,route.bdai_id);
+-		    adm_matrix_map(&route);
++		    msm_pcm_routing_apply_matrix(&route);
+ 		}
+ 	} else {
+ 		clear_bit(val, &msm_bedais[reg].fe_sessions[0]);
+@@ -1584,7 +1611,7 @@
+ 
+ 			pr_info("%s: =DISCONNECT= fe 0x%X with be 0x%X\n",__func__,
+ 				     route.fdai_id,route.bdai_id);
+-		    adm_matrix_map(&route);
++		    msm_pcm_routing_apply_matrix(&route);
+ 		    if(!be_has_fe_check(reg,false)){
+ 		        afe_close_port(msm_bedais[reg].port_id);
+ 		    }
+diff --git a/drivers/soc/jlq/audio-kernel/dsp/q6asm.c b/drivers/soc/jlq/audio-kernel/dsp/q6asm.c
+--- a/drivers/soc/jlq/audio-kernel/dsp/q6asm.c
++++ b/drivers/soc/jlq/audio-kernel/dsp/q6asm.c
+@@ -648,7 +648,9 @@
+ 
+ 	rtac_set_asm_handle(ac->session, NULL);
+ 	//apr_deregister(ac->apr2);
+-	apr_deregister(ac->apr);
++	if (ac->apr && apr_deregister_port(ac->apr,
++			(ac->session_type << 8) | ac->stream_id, ac))
++		pr_err("%s: ASM port unregister failed\n", __func__);
+ 	ac->apr2 = NULL;
+ 	ac->apr = NULL;
+ 	ac->mmap_apr = NULL;
+diff --git a/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c b/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c
+--- a/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c
++++ b/drivers/soc/jlq/audio-kernel/dsp/q6audio-v2.c
+@@ -1256,6 +1256,15 @@
+ 			if(session_type == SESSION_TYPE_TX)
+ 			    fdai_id = JLQ_FRONTEND_DAI_TX_AUDIO_RECORD_EXT2;
+ 			break;
++		case MSM_FRONTEND_DAI_MULTIMEDIA2:
++			/* The PCM FE opens ASM_STREAM_FM_RECORD (7). Without this
++			 * mapping, capture routing rejects the invalid FE and returns
++			 * silence. Match the corresponding firmware endpoint.
++			 * Experimental until verified on the physical device.
++			 */
++			if(session_type == SESSION_TYPE_TX)
++			    fdai_id = JLQ_FRONTEND_DAI_TX_FM_RECORED;
++			break;
+ 		case MSM_FRONTEND_DAI_MULTIMEDIA5:
+ 			if(session_type == SESSION_TYPE_RX)
+ 			    fdai_id = JLQ_FRONTEND_DAI_RX_LOWLATENCY;
+diff --git a/drivers/soc/jlq/audio-kernel/include/ipc/apr.h b/drivers/soc/jlq/audio-kernel/include/ipc/apr.h
+--- a/drivers/soc/jlq/audio-kernel/include/ipc/apr.h
++++ b/drivers/soc/jlq/audio-kernel/include/ipc/apr.h
+@@ -190,6 +190,7 @@
+ 
+ int apr_send_pkt(void *handle, uint32_t *buf);
+ int apr_deregister(void *handle);
++int apr_deregister_port(void *handle, uint32_t src_port, void *owner);
+ void subsys_notif_register(char *client_name, int domain,
+ 			   struct notifier_block *nb);
+ void subsys_notif_deregister(char *client_name);
+diff --git a/drivers/soc/jlq/audio-kernel/ipc/apr.c b/drivers/soc/jlq/audio-kernel/ipc/apr.c
+--- a/drivers/soc/jlq/audio-kernel/ipc/apr.c
++++ b/drivers/soc/jlq/audio-kernel/ipc/apr.c
+@@ -8,6 +8,7 @@
+ #include <linux/types.h>
+ #include <linux/uaccess.h>
+ #include <linux/spinlock.h>
++#include <linux/srcu.h>
+ #include <linux/list.h>
+ #include <linux/sched.h>
+ #include <linux/wait.h>
+@@ -32,6 +33,8 @@
+ 
+ static struct apr_q6 q6;
+ static struct apr_client client[APR_DEST_MAX][APR_CLIENT_MAX];
++/* ASM clients can close one port while another keeps the service alive. */
++DEFINE_STATIC_SRCU(apr_asm_callbacks);
+ static wait_queue_head_t modem_wait;
+ static bool is_modem_up;
+ static char *subsys_name = NULL;
+@@ -994,8 +997,13 @@
+ 		if (!svc->svc_cnt)
+ 			clnt->svc_cnt++;
+ 		svc->port_cnt++;
+-		svc->port_fn[temp_port] = svc_fn;
+-		svc->port_priv[temp_port] = priv;
++		if (svc_id == APR_SVC_ASM) {
++			WRITE_ONCE(svc->port_priv[temp_port], priv);
++			rcu_assign_pointer(svc->port_fn[temp_port], svc_fn);
++		} else {
++			svc->port_fn[temp_port] = svc_fn;
++			svc->port_priv[temp_port] = priv;
++		}
+ 		svc->svc_cnt++;
+ 	} else {
+ 		if (!svc->fn) {
+@@ -1148,6 +1156,21 @@
+ 		data.payload = (char *)hdr + hdr_size;
+ 
+ 	temp_port = ((data.dest_port >> 8) * 8) + (data.dest_port & 0xFF);
++	if (svc == APR_SVC_ASM) {
++		apr_fn callback = NULL;
++		int idx = srcu_read_lock(&apr_asm_callbacks);
++
++		if (temp_port >= 0 && temp_port < APR_MAX_PORTS)
++			callback = srcu_dereference(c_svc->port_fn[temp_port],
++						  &apr_asm_callbacks);
++		if (callback)
++			callback(&data, READ_ONCE(c_svc->port_priv[temp_port]));
++		else
++			pr_debug_ratelimited("APR: discard packet for closed ASM port 0x%x opcode 0x%x\n",
++					     data.dest_port, data.opcode);
++		srcu_read_unlock(&apr_asm_callbacks, idx);
++		return;
++	}
+ 	if (((temp_port >= 0) && (temp_port < APR_MAX_PORTS))
+ 		&& (c_svc->port_cnt && c_svc->port_fn[temp_port]))
+ 		c_svc->port_fn[temp_port](&data,
+@@ -1314,7 +1337,7 @@
+  *
+  * Returns 0 on success or -EINVAL on error.
+  */
+-int apr_deregister(void *handle)
++static int apr_deregister_client(void *handle, int port, void *owner)
+ {
+ 	struct apr_svc *svc = handle;
+ 	struct apr_client *clnt;
+@@ -1330,6 +1353,20 @@
+ 			__func__, svc);
+ 		mutex_unlock(&svc->m_lock);
+ 		return -EINVAL;
++	}
++	if (port >= 0) {
++		if (svc->id != APR_SVC_ASM || port >= APR_MAX_PORTS ||
++		    !svc->port_fn[port] || svc->port_priv[port] != owner) {
++			mutex_unlock(&svc->m_lock);
++			return -EINVAL;
++		}
++		/* Stop new dispatch, then drain callbacks before the client is freed.
++		 * Keep priv valid until old readers have returned. ASM callbacks do
++		 * not acquire m_lock; RESET dispatch already holds that same mutex.
++		 */
++		rcu_assign_pointer(svc->port_fn[port], NULL);
++		synchronize_srcu(&apr_asm_callbacks);
++		WRITE_ONCE(svc->port_priv[port], NULL);
+ 	}
+ 
+ 	dest_id = svc->dest_id;
+@@ -1364,7 +1401,24 @@
+ 
+ 	return 0;
+ }
++
++int apr_deregister(void *handle)
++{
++	return apr_deregister_client(handle, -1, NULL);
++}
+ EXPORT_SYMBOL(apr_deregister);
++
++/* Port-aware ASM unregister; existing service-only ABI remains unchanged. */
++int apr_deregister_port(void *handle, uint32_t src_port, void *owner)
++{
++	int port;
++
++	if (src_port > 0xffff || !owner)
++		return -EINVAL;
++	port = ((src_port >> 8) * 8) + (src_port & 0xff);
++	return apr_deregister_client(handle, port, owner);
++}
++EXPORT_SYMBOL_GPL(apr_deregister_port);
+ 
+ /**
+  * apr_reset - sets up workqueue to de-register
+diff --git a/drivers/staging/ktrace/Kconfig b/drivers/staging/ktrace/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/drivers/staging/ktrace/Kconfig
+@@ -0,0 +1 @@
++/opt/drivers/staging/dum/Kconfigdiff --git a/drivers/staging/ktrace/Makefile b/drivers/staging/ktrace/Makefile
+new file mode 100644
+diff --git a/drivers/staging/rtmm/Kconfig b/drivers/staging/rtmm/Kconfig
+new file mode 100644
+--- /dev/null
++++ b/drivers/staging/rtmm/Kconfig
+@@ -0,0 +1 @@
++/opt/drivers/staging/dum/Kconfigdiff --git a/drivers/staging/rtmm/Makefile b/drivers/staging/rtmm/Makefile
+new file mode 100644
+diff --git a/drivers/usb/dwc2/gadget.c b/drivers/usb/dwc2/gadget.c
+--- a/drivers/usb/dwc2/gadget.c
++++ b/drivers/usb/dwc2/gadget.c
+@@ -4535,7 +4535,16 @@
+ 	spin_unlock_irqrestore(&hsotg->lock, flags);
+ 
+ 	gadget->sg_supported = using_desc_dma(hsotg);
+-	dev_info(hsotg->dev, "bound driver %s\n", driver->driver.name);
++	/*
++	 * Descriptor DMA rounds non-control OUT transfers up to maxpacket in
++	 * dwc2_hsotg_start_req(). Tell gadget functions before they allocate
++	 * buffers, otherwise short FunctionFS reads can overrun a slab object.
++	 */
++	gadget->quirk_ep_out_aligned_size = using_desc_dma(hsotg);
++	dev_info(hsotg->dev,
++		 "bound driver %s (descriptor DMA %u, OUT alignment %u)\n",
++		 driver->driver.name, using_desc_dma(hsotg),
++		 gadget->quirk_ep_out_aligned_size);
+ 
+ 	return 0;
+ 
+diff --git a/include/linux/ktrace.h b/include/linux/ktrace.h
+new file mode 100644
+--- /dev/null
++++ b/include/linux/ktrace.h
+@@ -0,0 +1 @@
++/opt/include/dum/ktrace.hdiff --git a/include/linux/rtmm.h b/include/linux/rtmm.h
+new file mode 100644
+--- /dev/null
++++ b/include/linux/rtmm.h
+@@ -0,0 +1 @@
++/opt/include/dum/rtmm.h

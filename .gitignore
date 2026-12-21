@@ -1,0 +1,28 @@
+# VDS Build & Kitchen Workspaces
+work/
+out/
+dist/
+downloads/
+toolchain/
+.cache/
+
+# Compiled / Extracted Images & Archives
+*.img
+*.img.sparse
+*.bin
+*.zip
+!customizations/ksu_modules/**/*.zip
+Image
+Image.gz
+
+# Private Signing Keys (generated on VDS)
+keys/
+*.pk8
+*.x509.pem
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,81 @@
+{
+  "device": "frost",
+  "model": "POCO C40",
+  "soc": "JLQ JR510",
+  "ab_ota": true,
+  "virtual_ab": true,
+  "boot_header_version": 3,
+  "ramdisk_compression": "lz4_legacy",
+  "fastboot_boot_supported": false,
+  "fastboot_sparse_limit": "4M",
+  "super_partition": {
+    "name": "super",
+    "total_size_bytes": 9797894144,
+    "slot_group_budget_bytes": 4650000000,
+    "stock_logical_partitions": [
+      "system",
+      "system_ext",
+      "product",
+      "vendor"
+    ],
+    "retained_stock_partitions": [
+      "vendor"
+    ],
+    "freed_logical_partitions_in_fastbootd": [
+      "product",
+      "system_ext"
+    ],
+    "target_flattened_partition": "system",
+    "target_system_max_bytes": 3750000000
+  },
+  "oplus_partition_merge_map": {
+    "system_ext": {
+      "target_in_system": "system/system_ext",
+      "root_symlink": "/system_ext -> /system/system_ext"
+    },
+    "product": {
+      "target_in_system": "system/product",
+      "root_symlink": "/product -> /system/product"
+    },
+    "odm_oplus_apps": {
+      "target_in_system": "system/odm_oplus",
+      "note": "Only framework/overlay/etc Oplus userspace items merged; hardware vendor HALs stay on stock frost /vendor"
+    },
+    "my_product": {
+      "target_in_system": "my_product",
+      "mount_bind": "/mnt/vendor/my_product"
+    },
+    "my_stock": {
+      "target_in_system": "my_stock",
+      "mount_bind": "/mnt/vendor/my_stock"
+    },
+    "my_heytap": {
+      "target_in_system": "my_heytap",
+      "mount_bind": "/mnt/vendor/my_heytap"
+    },
+    "my_region": {
+      "target_in_system": "my_region",
+      "mount_bind": "/mnt/vendor/my_region"
+    },
+    "my_bigball": {
+      "target_in_system": "my_bigball",
+      "mount_bind": "/mnt/vendor/my_bigball"
+    },
+    "my_manifest": {
+      "target_in_system": "my_manifest",
+      "mount_bind": "/mnt/vendor/my_manifest"
+    },
+    "my_carrier": {
+      "target_in_system": "my_carrier",
+      "mount_bind": "/mnt/vendor/my_carrier"
+    },
+    "my_company": {
+      "target_in_system": "my_company",
+      "mount_bind": "/mnt/vendor/my_company"
+    },
+    "my_engineering": {
+      "target_in_system": "my_engineering",
+      "mount_bind": "/mnt/vendor/my_engineering"
+    }
+  }
+}
