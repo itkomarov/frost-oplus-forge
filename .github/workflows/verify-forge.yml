@@ -53,19 +53,18 @@ jobs:
           printf '  - %s\n' "${sh_files[@]}"
           shellcheck -x -P SCRIPTDIR -S warning "${sh_files[@]}"
 
-      - name: Validate Windows PowerShell flasher AST syntax
+      - name: Validate Windows PowerShell scripts AST syntax
         run: |
           pwsh -NoProfile -Command '
-            $tokens = $null
-            $errors = $null
-            [void][System.Management.Automation.Language.Parser]::ParseFile(
-              (Resolve-Path "./flasher/flash_windows.ps1").Path,
-              [ref]$tokens,
-              [ref]$errors
-            )
-            if ($errors.Count -gt 0) {
-              $errors | ForEach-Object { Write-Error $_.ToString() }
-              exit 1
+            $psFiles = Get-ChildItem -Recurse -File -Filter "*.ps1" | Where-Object { $_.FullName -notmatch "[/\\]\.git[/\\]" }
+            foreach ($f in $psFiles) {
+              $tokens = $null
+              $errors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
+              if ($errors.Count -gt 0) {
+                $errors | ForEach-Object { Write-Error "$($f.FullName): $_" }
+                exit 1
+              }
+              Write-Host "[PWSH-OK] $($f.Name) parsed with 0 syntax errors ($($tokens.Count) tokens)."
             }
-            Write-Host "[PWSH-OK] flash_windows.ps1 parsed with 0 syntax errors."
           '
