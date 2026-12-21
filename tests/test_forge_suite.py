@@ -973,6 +973,16 @@ class TestFunctionalDryRunIntegration(unittest.TestCase):
                 text=True,
             )
 
+        repack_boot_py = FORGE_ROOT / "tools" / "repack_boot_local.py"
+        if repack_boot_py.is_file():
+            subprocess.run(
+                [sys.executable, str(repack_boot_py), "--check"],
+                cwd=str(FORGE_ROOT),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
     def test_port_oplus_and_release_packager_e2e(self) -> None:
         port_script = FORGE_ROOT / "kitchen" / "port_oplus.py"
         pkg_script = FORGE_ROOT / "flasher" / "package_release.py"
