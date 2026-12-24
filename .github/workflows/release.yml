@@ -216,7 +216,8 @@ jobs:
             /usr/local/share/boost \
             /usr/local/lib/android \
             /opt/hostedtoolcache/CodeQL \
-            /usr/share/swift
+            /usr/share/swift \
+            /usr/local/lib/node_modules
           df -h
 
       - name: Checkout Frost Forge repository
@@ -242,7 +243,7 @@ jobs:
           name: frost-release-kernel
           path: out/kernel
 
-      - name: Execute full Frost Forge ROM pipeline
+      - name: Execute full Frost Forge ROM pipeline (with runner disk cleanup)
         env:
           STOCK_URL: ${{ inputs.stock_url || vars.FROST_STOCK_URL }}
           DONOR_URL: ${{ inputs.donor_url || vars.FROST_DONOR_URL }}
@@ -252,14 +253,46 @@ jobs:
           FROST_FORGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
           set -euo pipefail
-          args=(all --skip-kernel --profile "${PROFILE}" --stock "${STOCK_URL}" --donor "${DONOR_URL}")
-          if [[ "${SKIP_SMALI}" == "1" ]]; then
-            args+=(--skip-smali)
-          fi
+          job_args=()
           if [[ -n "${JOBS}" ]]; then
-            args+=(--jobs "${JOBS}")
+            job_args+=(--jobs "${JOBS}")
           fi
-          bash ./forge.sh "${args[@]}"
+
+          bash ./forge.sh fetch --profile "${PROFILE}" --stock "${STOCK_URL}" --donor "${DONOR_URL}" "${job_args[@]}"
+          # Free downloaded compressed archives once unpacked to stay well inside GitHub runner disk budget
+          rm -rf downloads/stock downloads/donor
+          df -h
+
+          bash ./forge.sh hal-pack --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh port-rom --profile "${PROFILE}" "${job_args[@]}"
+
+          # Retain stock boot.img for Boot Header v3 repacking, purge extracted raw trees
+          cp -f work/stock_extracted/boot.img work/_stock_boot.img
+          rm -rf work/stock_extracted work/donor_extracted
+          mkdir -p work/stock_extracted
+          mv work/_stock_boot.img work/stock_extracted/boot.img
+          df -h
+
+          if [[ "${SKIP_SMALI}" != "1" ]]; then
+            bash ./forge.sh smali-patch --profile "${PROFILE}" "${job_args[@]}"
+            rm -rf work/smali_work
+          fi
+          bash ./forge.sh tuning --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh media-dsp --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh connectivity --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh power-thermal --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh gaming --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh stealth --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh custom-mods --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh ui-pack --profile "${PROFILE}" "${job_args[@]}"
+          bash ./forge.sh repack --profile "${PROFILE}" "${job_args[@]}"
+
+          # Free staging tree before zipping final release bundles
+          rm -rf work/staging_system
+          df -h
+
+          bash ./forge.sh package --profile "${PROFILE}" "${job_args[@]}"
+          ls -lh dist/
 
       - name: Prepare ROM release files (split archives > 1900 MiB for GitHub Releases 2 GiB limit)
         run: |

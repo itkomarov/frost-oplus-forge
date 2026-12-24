@@ -57,6 +57,7 @@ install_apt_packages() {
         python3-protobuf
         openjdk-17-jdk-headless
         build-essential
+        clang
         cmake
         ninja-build
         pkg-config
@@ -165,19 +166,105 @@ install_lpunpack_lpmake() {
         git -C "${repo_dir}" submodule update --init --recursive
     fi
 
-    local build_dir="${repo_dir}/build"
-    rm -rf "${build_dir}"
-    # Include <cstdint> & <cstring> explicitly for Ubuntu 24.04 GCC 13 compatibility
-    cmake -S "${repo_dir}" -B "${build_dir}" \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_CXX_FLAGS="-O2 -include cstdint -include cstring"
-    cmake --build "${build_dir}" -j"$(nproc)"
+    # LonelyFool/lpunpack_and_lpmake uses a custom shell build (no CMakeLists.txt).
+    # Build only the required AOSP static libs + lpunpack/lpmake against system libcrypto.
+    (
+        cd "${repo_dir}"
+        mkdir -p lib/lib bin
+        local cc="clang"
+        local cxx="clang++"
+        local ar="ar"
+        local cflags=(-O2 -fPIC)
+        local cxxflags=(-std=c++17 -O2 -fPIC -include cstdint -include cstring -Wno-deprecated-declarations)
+
+        (
+            cd lib/liblog
+            rm -f ./*.o
+            "${cxx}" "${cxxflags[@]}" -I../include -Iinclude -I../base/include \
+                -DLIBLOG_LOG_TAG=1006 -DSNET_EVENT_LOG_TAG=1397638484 \
+                -c log_event_list.cpp log_event_write.cpp logger_name.cpp logger_read.cpp \
+                   logger_write.cpp logprint.cpp properties.cpp event_tag_map.cpp
+            "${ar}" rcs ../lib/liblog.a ./*.o
+            rm -f ./*.o
+        )
+        (
+            cd lib/zlib
+            rm -f ./*.o
+            "${cc}" "${cflags[@]}" -I. -DHAVE_HIDDEN -DZLIB_CONST \
+                -c adler32.c compress.c cpu_features.c crc32.c deflate.c gzclose.c \
+                   gzlib.c gzread.c gzwrite.c infback.c inflate.c inftrees.c inffast.c \
+                   trees.c uncompr.c zutil.c
+            "${ar}" rcs ../lib/libz.a ./*.o
+            rm -f ./*.o
+        )
+        (
+            cd lib/base
+            rm -f ./*.o
+            "${cxx}" "${cxxflags[@]}" -I../include \
+                -c abi_compatibility.cpp chrono_utils.cpp file.cpp liblog_symbols.cpp \
+                   logging.cpp mapped_file.cpp parsebool.cpp parsenetaddress.cpp \
+                   process.cpp properties.cpp stringprintf.cpp strings.cpp threads.cpp \
+                   test_utils.cpp errors_unix.cpp
+            "${ar}" rcs ../lib/libbase.a ./*.o
+            rm -f ./*.o
+        )
+        (
+            cd lib/libsparse
+            rm -f ./*.o
+            "${cxx}" "${cxxflags[@]}" -I../include \
+                -c backed_block.cpp output_file.cpp sparse.cpp sparse_crc32.cpp \
+                   sparse_err.cpp sparse_read.cpp
+            "${ar}" rcs ../lib/libsparse.a ./*.o
+            rm -f ./*.o
+        )
+        (
+            cd lib/fmtlib
+            rm -f ./*.o
+            "${cxx}" "${cxxflags[@]}" -Iinclude -c src/format.cc
+            "${ar}" rcs ../lib/fmtlib.a ./*.o
+            rm -f ./*.o
+        )
+        (
+            cd lib/liblp
+            rm -f ./*.o
+            "${cxx}" "${cxxflags[@]}" -I../include -D_FILE_OFFSET_BITS=64 \
+                -c builder.cpp images.cpp partition_opener.cpp property_fetcher.cpp \
+                   reader.cpp utility.cpp writer.cpp
+            "${ar}" rcs ../lib/liblp.a ./*.o
+            rm -f ./*.o
+        )
+        (
+            cd lib/ext4_utils
+            rm -f ./*.o
+            "${cxx}" "${cxxflags[@]}" -I../include -fno-strict-aliasing \
+                -c ext4_utils.cpp wipe.cpp ext4_sb.cpp
+            "${ar}" rcs ../lib/libext4_utils.a ./*.o
+            rm -f ./*.o
+        )
+        (
+            cd partition_tools
+            local link_libs=(
+                ../lib/lib/liblp.a
+                ../lib/lib/libsparse.a
+                ../lib/lib/libext4_utils.a
+                ../lib/lib/libz.a
+                ../lib/lib/libbase.a
+                ../lib/lib/fmtlib.a
+                ../lib/lib/liblog.a
+                -lcrypto
+                -lpthread
+            )
+            "${cxx}" "${cxxflags[@]}" -I../lib/include -D_FILE_OFFSET_BITS=64 \
+                -o ../bin/lpmake lpmake.cc "${link_libs[@]}"
+            "${cxx}" "${cxxflags[@]}" -I../lib/include -D_FILE_OFFSET_BITS=64 \
+                -o ../bin/lpunpack lpunpack.cc "${link_libs[@]}"
+        )
+    )
 
     local bin_name
     for bin_name in lpunpack lpmake; do
-        local found_bin
-        found_bin="$(find "${build_dir}" "${repo_dir}" -type f -name "${bin_name}" -perm -u+x | head -n 1 || true)"
-        [[ -n "${found_bin}" ]] || die "Failed to locate compiled ${bin_name}"
+        local found_bin="${repo_dir}/bin/${bin_name}"
+        [[ -x "${found_bin}" ]] || die "Failed to locate compiled ${bin_name} at ${found_bin}"
         install -m 0755 "${found_bin}" "${TOOLCHAIN_BIN}/${bin_name}"
     done
     log_ok "Installed lpunpack & lpmake into ${TOOLCHAIN_BIN}"
