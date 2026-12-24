@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-FROST OXYGEN/REALME FORGE — Pure-Python 60fps Pixel-Style Boot Animation Generator
+FROST OXYGEN/REALME FORGE — Pure-Python 60fps Minimalist Boot Animation Generator
 Target: Xiaomi POCO C40 (frost), 720x1650 @ 60Hz
 
-Generates a clean, minimalist Google Pixel dark-mode Android bootanimation.zip
-using ONLY Python stdlib (zlib, struct, math, zipfile) with analytic SDF
-anti-aliasing and zero external dependencies:
+Generates a clean, minimalist dark-mode Android bootanimation.zip in Pixel-grade
+Material polish using ONLY Python stdlib (zlib, struct, math, zipfile) with
+analytic SDF anti-aliasing and zero external dependencies:
   - Pure #000000 OLED black background
-  - Centered anti-aliased 4-color Pixel "G" emblem (#4285F4, #EA4335, #FBBC05, #34A853)
-  - part0/ : Smooth scale/sweep reveal of the emblem + pill track fade-in
-  - part1/ : Seamless 60fps Pixel indeterminate 4-color Material pill loading bar
+  - Centered anti-aliased minimalist Frost 'F' geometric emblem (#FFFFFF + subtle ice accent)
+  - part0/ : Smooth scale/fade reveal of the emblem + pill track fade-in
+  - part1/ : Seamless 60fps indeterminate Material rounded pill loading bar
   - desc.txt + part0/* + part1/* packed strictly with ZIP_STORED (uncompressed)
 """
 from __future__ import annotations
@@ -32,13 +32,11 @@ if str(FORGE_ROOT) not in sys.path:
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 DET_ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 
-# Official Google Pixel / Material 4-color palette + dark track
-GOOGLE_BLUE = (66, 133, 244)    # #4285F4
-GOOGLE_RED = (234, 67, 53)      # #EA4335
-GOOGLE_YELLOW = (251, 188, 5)   # #FBBC05
-GOOGLE_GREEN = (52, 168, 83)    # #34A853
-TRACK_GRAY = (32, 33, 36)       # #202124
-PURE_BLACK = (0, 0, 0)          # #000000
+# Clean minimalist Frost palette (OLED black + crisp white + subtle ice-blue accent)
+PURE_BLACK = (0, 0, 0)           # #000000
+PURE_WHITE = (245, 247, 250)     # #F5F7FA
+FROST_ACCENT = (125, 211, 252)   # #7DD3FC (clean ice accent)
+TRACK_GRAY = (32, 33, 36)        # #202124
 
 
 def _png_chunk(chunk_type: bytes, payload: bytes) -> bytes:
@@ -109,99 +107,63 @@ def _smoothstep(edge0: float, edge1: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-def _g_emblem_pixel(
+def _sd_capsule(px: float, py: float, ax: float, ay: float, bx: float, by: float, r: float) -> float:
+    """Signed distance from point (px, py) to rounded line segment (ax, ay)-(bx, by) of radius r."""
+    pax, pay = px - ax, py - ay
+    bax, bay = bx - ax, by - ay
+    denom = bax * bax + bay * bay
+    h = 0.0 if denom == 0.0 else _clamp01((pax * bax + pay * bay) / denom)
+    return math.hypot(pax - bax * h, pay - bay * h) - r
+
+
+def _frost_emblem_pixel(
     dx: float,
     dy: float,
-    r_outer: float,
-    r_inner: float,
-    bar_half_h: float,
+    size: float,
 ) -> Tuple[float, Tuple[int, int, int]]:
     """
-    Analytic anti-aliased SDF for the Google Pixel 4-color 'G' emblem.
+    Analytic anti-aliased SDF for a minimalist geometric Frost 'F' monogram
+    constructed from crisp rounded capsules (Material/Pixel-grade typography geometry).
     Coordinates (dx, dy) are relative to emblem center (+x right, +y down).
-    Returns (alpha in [0..1], (r, g, b)).
     """
-    dist = math.hypot(dx, dy)
-    # Angle in degrees: 0 = right (+x), -90 = top (-y), 180 = left (-x), +90 = bottom (+y)
-    ang = math.degrees(math.atan2(dy, dx))
+    # Proportions normalized to `size` (half-height of the monogram)
+    stroke_r = size * 0.165
+    x_left = -size * 0.44
+    x_top_right = size * 0.48
+    x_mid_right = size * 0.24
+    y_top = -size * 0.72
+    y_bot = size * 0.72
+    y_mid = size * 0.02
 
-    # 1. Ring SDF with 45-degree upper-right cutout (-44 deg .. 0 deg)
-    # In screen coords (+y down), upper-right is -44 <= ang < -2.
-    ring_sdf = max(dist - r_outer, r_inner - dist)
+    # Main vertical stem (white)
+    d_stem = _sd_capsule(dx, dy, x_left, y_top, x_left, y_bot, stroke_r)
+    # Top horizontal bar (white)
+    d_top = _sd_capsule(dx, dy, x_left, y_top, x_top_right, y_top, stroke_r)
+    # Middle horizontal bar (subtle ice-blue accent, slightly detached for crisp modern look)
+    d_mid = _sd_capsule(dx, dy, x_left + stroke_r * 2.1, y_mid, x_mid_right, y_mid, stroke_r)
 
-    # Cutout wedge: remove pixels where -44 < ang < -bar_top_angle
-    # Use smooth angular AA along the -44 deg diagonal cut and the horizontal bar top
-    # Diagonal normal at -44 deg (pointing into the cutout)
-    cut_rad = math.radians(-44.0)
-    # Signed distance to line through origin at -44 deg:
-    # For pixels in upper-right (dx > 0 and dy < 0), distance above the -44 deg ray
-    nx = -math.sin(cut_rad)  # ~ +0.6947
-    ny = math.cos(cut_rad)   # ~ +0.7193
-    # A point on the upper-right cutout has dy < -bar_half_h and (dx*nx + dy*ny) > 0
-    # Wait: at ang = -22 deg (dx>0, dy<0): dx*sin(44) + dy*cos(44) > 0 (below the -44 ray, inside cutout!)
-    # At ang = -60 deg (red top): dx*sin(44) + dy*cos(44) < 0 (above the -44 ray, kept!)
-    cut_diag_dist = dx * nx + dy * ny  # > 0 means clockwise past -44 deg (into cutout)
-    cut_horiz_dist = -(dy + bar_half_h)  # > 0 means above the top of the horizontal bar
+    d_white = min(d_stem, d_top)
+    a_white = 1.0 - _smoothstep(-0.75, 0.75, d_white)
+    a_accent = 1.0 - _smoothstep(-0.75, 0.75, d_mid)
 
-    # The cutout region is where BOTH cut_diag_dist > 0 AND cut_horiz_dist > 0 AND dx > 0
-    cut_sdf = min(cut_diag_dist, cut_horiz_dist, dx)
-    ring_with_gap_sdf = max(ring_sdf, cut_sdf)
-
-    # 2. Horizontal crossbar: from x = 0 to x = r_outer (clipped to outer circle), |dy| <= bar_half_h
-    # Left edge of bar slightly past center (x >= 0.0), right edge follows outer circle
-    bar_box_sdf = max(-dx, abs(dy) - bar_half_h, dist - r_outer)
-
-    # Union of ring-with-gap and crossbar
-    total_sdf = min(ring_with_gap_sdf, bar_box_sdf)
-    alpha = 1.0 - _smoothstep(-0.75, 0.75, total_sdf)
-    if alpha <= 0.0:
+    alpha = max(a_white, a_accent)
+    if alpha <= 0.002:
         return 0.0, PURE_BLACK
 
-    # 3. Assign authentic 4-color Google 'G' sectors with smooth 1.5-degree AA transitions
-    # Crossbar & right lower quadrant -> Blue
-    # Bottom arc (35..145 deg) -> Green
-    # Left arc (145..-145 deg) -> Yellow
-    # Top arc (-145..-44 deg) -> Red
-    # First check if pixel belongs primarily to the crossbar (right side, |dy| <= bar_half_h + 1)
-    if dx >= -1.0 and abs(dy) <= bar_half_h + 1.5 and (bar_box_sdf <= ring_with_gap_sdf + 0.5):
-        return alpha, GOOGLE_BLUE
-
-    if -45.0 <= ang < 38.0:
-        color = GOOGLE_BLUE
-    elif 38.0 <= ang < 146.0:
-        # Smooth blend at 38 deg (Blue -> Green) and 146 deg (Green -> Yellow)
-        if ang < 40.0:
-            color = _lerp_rgb(GOOGLE_BLUE, GOOGLE_GREEN, (ang - 38.0) / 2.0)
-        elif ang > 144.0:
-            color = _lerp_rgb(GOOGLE_GREEN, GOOGLE_YELLOW, (ang - 144.0) / 2.0)
-        else:
-            color = GOOGLE_GREEN
-    elif ang >= 146.0 or ang < -144.0:
-        if -146.0 <= ang < -144.0:
-            color = _lerp_rgb(GOOGLE_YELLOW, GOOGLE_RED, (ang + 146.0) / 2.0)
-        else:
-            color = GOOGLE_YELLOW
-    else:
-        color = GOOGLE_RED
-
-    return alpha, color
+    if a_accent > a_white:
+        return alpha, FROST_ACCENT
+    return alpha, PURE_WHITE
 
 
-def _precompute_g_pixels(
+def _precompute_emblem_pixels(
     width: int,
     height: int,
     cx: float,
     cy: float,
-    r_outer: float,
+    size: float,
 ) -> List[Tuple[int, int, float, Tuple[int, int, int]]]:
-    """
-    Precomputes all non-zero anti-aliased pixels of the Pixel 'G' emblem
-    within its tight bounding box for ultra-fast per-frame stamping.
-    Returns list of (x, y, alpha, (r, g, b)).
-    """
-    r_inner = r_outer * 0.61
-    bar_half_h = (r_outer - r_inner) * 0.48
-    pad = int(math.ceil(r_outer)) + 3
+    """Precomputes all non-zero anti-aliased pixels of the Frost monogram."""
+    pad = int(math.ceil(size * 1.15)) + 4
     x0 = max(0, int(cx) - pad)
     x1 = min(width - 1, int(cx) + pad)
     y0 = max(0, int(cy) - pad)
@@ -212,7 +174,7 @@ def _precompute_g_pixels(
         dy = (y + 0.5) - cy
         for x in range(x0, x1 + 1):
             dx = (x + 0.5) - cx
-            alpha, rgb = _g_emblem_pixel(dx, dy, r_outer, r_inner, bar_half_h)
+            alpha, rgb = _frost_emblem_pixel(dx, dy, size)
             if alpha > 0.002:
                 pixels.append((x, y, alpha, rgb))
     return pixels
@@ -233,7 +195,6 @@ def _draw_pill_sdf(
     """Draws an anti-aliased horizontal capsule (pill) directly onto an RGB scanline buffer."""
     if opacity <= 0.002 or x1 <= x0:
         return
-    # Clamp capsule centers so x_left <= x_right
     ax = x0 + radius
     bx = x1 - radius
     if bx < ax:
@@ -278,7 +239,7 @@ def generate_bootanimation_zip(
     preview_dir: Optional[Path] = None,
 ) -> dict:
     """
-    Synthesizes a clean, minimalist Google Pixel dark-mode 60fps Android bootanimation.zip
+    Synthesizes a clean, minimalist 60fps dark-mode Android bootanimation.zip
     (pure Python stdlib, ZIP_STORED, deterministic timestamps).
     """
     t0 = time.perf_counter()
@@ -290,45 +251,38 @@ def generate_bootanimation_zip(
     stride = 1 + width * 3
     black_template = bytearray(height * stride)  # All zeros = pure #000000 + filter byte 0x00
 
-    # Emblem geometry (centered slightly above vertical midpoint, matching Pixel layout)
+    # Emblem geometry (centered slightly above vertical midpoint)
     cx = width * 0.5
     cy = height * 0.455
-    r_outer = min(width, height) * 0.125
+    emblem_size = min(width, height) * 0.135
 
-    # Precompute full-scale 'G' emblem pixels once for part1 (loop)
-    g_pixels_full = _precompute_g_pixels(width, height, cx, cy, r_outer)
+    emblem_full = _precompute_emblem_pixels(width, height, cx, cy, emblem_size)
 
-    # Pixel horizontal pill progress bar geometry
+    # Material horizontal pill progress bar geometry
     bar_w = width * 0.36
     bar_x0 = (width - bar_w) * 0.5
     bar_x1 = bar_x0 + bar_w
     bar_cy = height * 0.615
     bar_radius = max(3.0, min(width, height) * 0.0055)
 
-    # 4-color sequence for the Pixel indeterminate progress pill
-    pill_colors = (GOOGLE_BLUE, GOOGLE_RED, GOOGLE_YELLOW, GOOGLE_GREEN)
-
     def render_intro(idx: int, total: int) -> bytes:
         frame = bytearray(black_template)
         t = (idx + 1) / total
         ease = _ease_out_cubic(t)
 
-        # Smooth subtle scale-in (0.86 -> 1.00) and opacity fade-in
-        scale = 0.86 + 0.14 * ease
+        scale = 0.88 + 0.12 * ease
         alpha_mul = _clamp01(t * 1.45)
-        if abs(scale - 1.0) < 0.003:
-            g_pix = g_pixels_full
-        else:
-            g_pix = _precompute_g_pixels(width, height, cx, cy, r_outer * scale)
+        pix = emblem_full if abs(scale - 1.0) < 0.003 else _precompute_emblem_pixels(
+            width, height, cx, cy, emblem_size * scale
+        )
 
-        for x, y, a, (r, g, b) in g_pix:
+        for x, y, a, (r, g, b) in pix:
             cov = a * alpha_mul
             off = y * stride + 1 + x * 3
             frame[off] = int(r * cov + 0.5)
             frame[off + 1] = int(g * cov + 0.5)
             frame[off + 2] = int(b * cov + 0.5)
 
-        # Fade in the dark pill track in the second half of intro
         track_alpha = _ease_out_cubic((t - 0.35) / 0.65)
         if track_alpha > 0.01:
             _draw_pill_sdf(
@@ -343,7 +297,6 @@ def generate_bootanimation_zip(
                 TRACK_GRAY,
                 opacity=track_alpha,
             )
-            # Subtle emerging blue pill from left edge
             lead_t = _ease_out_cubic((t - 0.55) / 0.45)
             if lead_t > 0.01:
                 pill_len = bar_w * 0.24 * lead_t
@@ -356,7 +309,7 @@ def generate_bootanimation_zip(
                     bar_x0 + max(bar_radius * 2.0, pill_len),
                     bar_cy,
                     bar_radius,
-                    GOOGLE_BLUE,
+                    PURE_WHITE,
                     opacity=lead_t,
                 )
 
@@ -365,8 +318,7 @@ def generate_bootanimation_zip(
     def render_loop(idx: int, total: int) -> bytes:
         frame = bytearray(black_template)
 
-        # Stamp crisp 4-color Pixel 'G' emblem
-        for x, y, a, (r, g, b) in g_pixels_full:
+        for x, y, a, (r, g, b) in emblem_full:
             off = y * stride + 1 + x * 3
             if a >= 0.998:
                 frame[off] = r
@@ -377,7 +329,6 @@ def generate_bootanimation_zip(
                 frame[off + 1] = int(g * a + 0.5)
                 frame[off + 2] = int(b * a + 0.5)
 
-        # Draw dark rounded track
         _draw_pill_sdf(
             frame,
             stride,
@@ -391,13 +342,8 @@ def generate_bootanimation_zip(
             opacity=1.0,
         )
 
-        # Seamless 4-phase Pixel indeterminate pill: each pass glides left->right
-        # with Material expand-then-contract motion and smooth color cycling
-        phase = (idx / total) * len(pill_colors)
-        color_idx = int(phase) % len(pill_colors)
-        local_t = phase - math.floor(phase)
-
-        # Head leads tail with cubic easing for authentic Material indeterminate bar feel
+        # Smooth Material indeterminate pill gliding left -> right (white <-> frost accent)
+        local_t = idx / total
         head_frac = _ease_in_out_cubic(min(1.0, local_t * 1.25))
         tail_frac = _ease_in_out_cubic(max(0.0, (local_t - 0.20) / 0.80))
 
@@ -408,10 +354,9 @@ def generate_bootanimation_zip(
             seg_x0 = max(bar_x0, mid - bar_radius)
             seg_x1 = min(bar_x1, mid + bar_radius)
 
-        # Smoothly blend into next Google color near the end of each pass
-        c_cur = pill_colors[color_idx]
-        c_next = pill_colors[(color_idx + 1) % len(pill_colors)]
-        pill_rgb = _lerp_rgb(c_cur, c_next, _smoothstep(0.75, 1.0, local_t))
+        # Gentle white -> frost-ice shimmer across the pass
+        tint = math.sin(local_t * math.pi)
+        pill_rgb = _lerp_rgb(PURE_WHITE, FROST_ACCENT, tint * 0.55)
 
         _draw_pill_sdf(
             frame,
@@ -431,7 +376,6 @@ def generate_bootanimation_zip(
     part0_pngs = [render_intro(i, intro_frames) for i in range(intro_frames)]
     part1_pngs = [render_loop(i, loop_frames) for i in range(loop_frames)]
 
-    # Android BootAnimation specification: strict LF endings + trailing newline
     desc_txt = f"{width} {height} {fps}\nc 1 0 part0\np 0 0 part1\n".encode("ascii")
 
     out_zip.parent.mkdir(parents=True, exist_ok=True)
@@ -475,7 +419,7 @@ def generate_bootanimation_zip(
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate pure-Python 60fps Pixel-style dark Android bootanimation.zip"
+        description="Generate pure-Python 60fps minimalist Frost dark Android bootanimation.zip"
     )
     parser.add_argument(
         "--out",
