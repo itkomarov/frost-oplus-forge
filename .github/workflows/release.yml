@@ -246,7 +246,7 @@ jobs:
         env:
           STOCK_URL: ${{ inputs.stock_url || vars.FROST_STOCK_URL }}
           DONOR_URL: ${{ inputs.donor_url || vars.FROST_DONOR_URL }}
-          PROFILE: ${{ inputs.profile || 'realmeui3_max' }}
+          PROFILE: ${{ inputs.profile || vars.FROST_PROFILE || 'realmeui3_max' }}
           SKIP_SMALI: ${{ inputs.skip_smali && '1' || '0' }}
           JOBS: ${{ inputs.jobs }}
           FROST_FORGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
