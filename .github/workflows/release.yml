@@ -1,0 +1,369 @@
+name: Auto-Build & Publish Frost Forge Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g. v1.0.1; blank = auto v-auto-YYYYMMDD-<sha>)"
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Mark GitHub Release as pre-release"
+        required: false
+        default: false
+        type: boolean
+      profile:
+        description: "Donor ROM profile (used when stock_url & donor_url are set)"
+        required: false
+        default: "realmeui3_max"
+        type: choice
+        options:
+          - realmeui3_max
+          - oxygenos12_clean
+          - coloros12_full
+      stock_url:
+        description: "Optional direct HTTP(S) URL to stock POCO C40 V13.0.17.0.RGFRUXM (or set repo var FROST_STOCK_URL)"
+        required: false
+        default: ""
+        type: string
+      donor_url:
+        description: "Optional direct HTTP(S) URL to Oplus Android 12.1 donor ROM (or set repo var FROST_DONOR_URL)"
+        required: false
+        default: ""
+        type: string
+      skip_smali:
+        description: "Skip optional Smali/JAR bytecode patching in full ROM build"
+        required: false
+        default: false
+        type: boolean
+      jobs:
+        description: "Parallel compile jobs (blank = all runner vCPUs)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify Repository Integrity
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Frost Forge repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Python 3 & ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3 shellcheck
+
+      - name: Run vbmeta self-test & Forge verification suite
+        run: |
+          python3 ./flasher/vbmeta/make_vbmeta.py --self-test
+          bash ./forge.sh verify
+
+  build-kernel:
+    name: Compile Linux 5.4.242 (JLQ JR510 + KSU-Next + SUSFS)
+    needs: verify
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Frost Forge repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Ubuntu 22.04 kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc \
+            bison \
+            flex \
+            libssl-dev \
+            libelf-dev \
+            cpio \
+            zip \
+            unzip \
+            lz4 \
+            zstd \
+            aria2 \
+            curl \
+            ca-certificates \
+            git \
+            kmod \
+            python3 \
+            rsync \
+            xz-utils \
+            gcc-aarch64-linux-gnu \
+            build-essential
+
+      - name: Cache AOSP clang-r416183b toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            toolchain/clang-r416183b
+          key: frost-clang-r416183b-${{ runner.os }}-v1
+
+      - name: Compile frost kernel & package AnyKernel3 ZIP
+        env:
+          JOBS: ${{ inputs.jobs }}
+        run: |
+          if [[ -n "${JOBS}" ]]; then
+            bash ./forge.sh kernel --jobs "${JOBS}"
+          else
+            bash ./forge.sh kernel
+          fi
+
+      - name: Verify kernel outputs & SHA-256 digests
+        run: |
+          set -euo pipefail
+          test -s out/kernel/Image.gz
+          test -s out/kernel/AnyKernel3-frost-ksu.zip
+          test -s out/kernel/SHA256SUMS.txt
+          ls -lh out/kernel/Image.gz out/kernel/AnyKernel3-frost-ksu.zip
+          (
+            cd out/kernel
+            sha256sum -c SHA256SUMS.txt
+          )
+
+      - name: Upload compiled kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frost-release-kernel
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            out/kernel/Image.gz
+            out/kernel/AnyKernel3-frost-ksu.zip
+
+  build-standalone-assets:
+    name: Build Standalone Release Assets (vbmeta, KSU modules, bootanim)
+    needs: verify
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Frost Forge repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Build vbmeta.img, KSU modules & bootanimation.zip
+        run: |
+          set -euo pipefail
+          mkdir -p release_standalone
+
+          python3 ./flasher/vbmeta/make_vbmeta.py --out release_standalone/vbmeta.img
+          python3 ./themes_and_ui/bootanimation/generate_bootanim.py --out release_standalone/bootanimation.zip
+          python3 - <<'PY'
+          from pathlib import Path
+          from customizations.inject_customizations import build_ksu_module_zip
+          from security_spoof.inject_spoof import build_ksu_stealth_zip
+
+          out_dir = Path("release_standalone")
+          cc_sha, cc_files = build_ksu_module_zip(
+              Path("customizations/ksu_modules/frost_control_center"),
+              out_dir / "frost_control_center.zip",
+          )
+          print(f"[OK] frost_control_center.zip ({len(cc_files)} files, sha256={cc_sha})")
+
+          sg_meta = build_ksu_stealth_zip(out_dir / "frost_stealth_guard.zip")
+          print(f"[OK] frost_stealth_guard.zip ({sg_meta['zip_size_bytes']} bytes, sha256={sg_meta['zip_sha256']})")
+          PY
+
+          test -s release_standalone/vbmeta.img
+          test -s release_standalone/bootanimation.zip
+          test -s release_standalone/frost_control_center.zip
+          test -s release_standalone/frost_stealth_guard.zip
+          ls -lh release_standalone/
+
+      - name: Upload standalone release assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: frost-release-standalone
+          retention-days: 14
+          if-no-files-found: error
+          path: release_standalone/*
+
+  build-full-rom:
+    name: Build Full ROM Release Bundle (when Stock & Donor URLs configured)
+    needs:
+      - verify
+      - build-kernel
+    if: >-
+      (inputs.stock_url != '' || vars.FROST_STOCK_URL != '') &&
+      (inputs.donor_url != '' || vars.FROST_DONOR_URL != '')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    steps:
+      - name: Free GitHub runner disk space
+        run: |
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/boost \
+            /usr/local/lib/android \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/share/swift
+          df -h
+
+      - name: Checkout Frost Forge repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Cache Frost Forge VDS toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            toolchain/bin
+            toolchain/opt
+          key: frost-vds-toolchain-${{ runner.os }}-${{ hashFiles('kitchen/setup_vds.sh') }}
+
+      - name: Provision VDS build tools
+        run: |
+          bash ./forge.sh setup-vds
+
+      - name: Download freshly compiled kernel into out/kernel/
+        uses: actions/download-artifact@v4
+        with:
+          name: frost-release-kernel
+          path: out/kernel
+
+      - name: Execute full Frost Forge ROM pipeline
+        env:
+          STOCK_URL: ${{ inputs.stock_url || vars.FROST_STOCK_URL }}
+          DONOR_URL: ${{ inputs.donor_url || vars.FROST_DONOR_URL }}
+          PROFILE: ${{ inputs.profile || 'realmeui3_max' }}
+          SKIP_SMALI: ${{ inputs.skip_smali && '1' || '0' }}
+          JOBS: ${{ inputs.jobs }}
+          FROST_FORGE_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          args=(all --skip-kernel --profile "${PROFILE}" --stock "${STOCK_URL}" --donor "${DONOR_URL}")
+          if [[ "${SKIP_SMALI}" == "1" ]]; then
+            args+=(--skip-smali)
+          fi
+          if [[ -n "${JOBS}" ]]; then
+            args+=(--jobs "${JOBS}")
+          fi
+          bash ./forge.sh "${args[@]}"
+
+      - name: Prepare ROM release files (split archives > 1900 MiB for GitHub Releases 2 GiB limit)
+        run: |
+          set -euo pipefail
+          mkdir -p release_rom
+          max_bytes=1992294400
+
+          shopt -s nullglob
+          for f in dist/*.zip dist/*.sha256 dist/twrp_manifest_*.json; do
+            base="$(basename "${f}")"
+            size="$(stat -c '%s' "${f}")"
+            if [[ "${f}" == *.zip && "${size}" -gt "${max_bytes}" ]]; then
+              echo "[INFO] Splitting ${base} (${size} bytes > 1900 MiB) into GitHub-safe chunks..."
+              split -b 1900M -d -a 2 "${f}" "release_rom/${base}.part."
+            else
+              cp -f "${f}" "release_rom/${base}"
+            fi
+          done
+          ls -lh release_rom/
+
+      - name: Upload ROM release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: frost-release-rom
+          retention-days: 7
+          if-no-files-found: error
+          path: release_rom/*
+
+  publish-release:
+    name: Publish GitHub Release
+    needs:
+      - build-kernel
+      - build-standalone-assets
+      - build-full-rom
+    if: >-
+      always() &&
+      needs.build-kernel.result == 'success' &&
+      needs.build-standalone-assets.result == 'success' &&
+      (needs.build-full-rom.result == 'success' || needs.build-full-rom.result == 'skipped')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Resolve release tag and flags
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SHORT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "${REF_TYPE}" == "tag" ]]; then
+            tag="${REF_NAME}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            tag="${INPUT_TAG}"
+          else
+            tag="v-auto-$(date -u +%Y%m%d)-${SHORT_SHA:0:7}"
+          fi
+
+          prerelease="false"
+          if [[ "${INPUT_PRERELEASE}" == "true" || "${tag}" == *-* ]]; then
+            prerelease="true"
+          fi
+
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "prerelease=${prerelease}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved release tag: ${tag} (prerelease=${prerelease})"
+
+      - name: Download kernel artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: frost-release-kernel
+          path: release_assets
+
+      - name: Download standalone assets
+        uses: actions/download-artifact@v4
+        with:
+          name: frost-release-standalone
+          path: release_assets
+
+      - name: Download full ROM artifacts (if built)
+        if: needs.build-full-rom.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: frost-release-rom
+          path: release_assets
+
+      - name: Generate and verify unified SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd release_assets
+          rm -f SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%P\n' | sort | xargs sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          ls -lh
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Frost Oxygen/Realme Forge ${{ steps.meta.outputs.tag }} — Linux 5.4.242 (KSU-Next + SUSFS v2.4.0)
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release_assets/*
