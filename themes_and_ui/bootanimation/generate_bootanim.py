@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-FROST OXYGEN/REALME FORGE — Pure-Python 60fps Flagship Minimalist Boot Animation
+FROST OXYGEN/REALME FORGE — Pure-Python 60fps Kinetic Matte Boot Animation
 Target: Xiaomi POCO C40 (frost), 720x1650 @ 60Hz
 
-Generates a flagship dark-mode Android bootanimation.zip in Pixel / OxygenOS
-minimalist polish using ONLY Python stdlib (zlib, struct, math, zipfile) with
-analytic SDF anti-aliasing and zero external dependencies:
-  - Pure #000000 OLED black with subtle radial cryo-ambient halo behind emblem
-  - Precision thin bezel ring with 6 crystalline 60-degree facets and dual
-    smoothly orbiting light arcs
-  - Anti-aliased Frost 'F' geometric monogram with subtle white->ice gradient
-  - Material rounded pill progress bar with gradient head & soft bloom
-  - Crisp anti-aliased vector-stroke 'F R O S T' wordmark
+Generates a matte, high-contrast OLED dark Android bootanimation.zip using ONLY
+Python stdlib (zlib, struct, math, zipfile) with analytic SDF anti-aliasing:
+  - Pure #000000 matte OLED ground (zero glow, zero radial orbs, zero gradients)
+  - Palette: #F5F5F5 crisp white + #262626 track + #EB0028 single OxygenOS red accent
+  - Centerpiece: tactile kinetic mark — central solid red core surrounded by four
+    weighted orbiting white geometric capsules that expand, rotate 90 deg, and snap
+    into an interlocking architectural cross/diamond rhythm
+  - Tightly kerned geometric lowercase 'frost' wordmark (#D4D4D8, WCAG AAA contrast)
+  - Flat matte indeterminate progress bar underneath
   - desc.txt + part0/* + part1/* packed strictly with ZIP_STORED
 """
 from __future__ import annotations
@@ -34,62 +34,13 @@ if str(FORGE_ROOT) not in sys.path:
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 DET_ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 
-# Flagship OLED monochrome + cryo-ice palette
-PURE_BLACK = (0, 0, 0)
-PURE_WHITE = (246, 249, 255)
-ICE_LIGHT = (186, 230, 253)     # #BAE6FD
-ICE_CYAN = (125, 211, 252)      # #7DD3FC
-ICE_DEEP = (56, 189, 248)       # #38BDF8
-RING_MUTED = (34, 44, 58)       # #222C3A
-FACET_MUTED = (54, 68, 86)      # #364456
-TRACK_GRAY = (28, 33, 40)       # #1C2128
-WORDMARK_GRAY = (118, 132, 152) # #768498
-
-# Clean geometric vector-stroke glyphs in normalized [0..1] x [0..1] box
-# Each glyph is a list of line segments (x0, y0, x1, y1) and arcs (cx, cy, rx, ry, a0, a1)
-VECTOR_STROKES: Dict[str, List[Tuple[float, float, float, float]]] = {
-    "F": [
-        (0.15, 0.05, 0.15, 0.95),
-        (0.15, 0.05, 0.85, 0.05),
-        (0.15, 0.48, 0.72, 0.48),
-    ],
-    "R": [
-        (0.15, 0.05, 0.15, 0.95),
-        (0.15, 0.05, 0.68, 0.05),
-        (0.68, 0.05, 0.85, 0.18),
-        (0.85, 0.18, 0.85, 0.36),
-        (0.85, 0.36, 0.68, 0.49),
-        (0.68, 0.49, 0.15, 0.49),
-        (0.50, 0.49, 0.86, 0.95),
-    ],
-    "O": [
-        (0.32, 0.05, 0.68, 0.05),
-        (0.68, 0.05, 0.86, 0.22),
-        (0.86, 0.22, 0.86, 0.78),
-        (0.86, 0.78, 0.68, 0.95),
-        (0.68, 0.95, 0.32, 0.95),
-        (0.32, 0.95, 0.14, 0.78),
-        (0.14, 0.78, 0.14, 0.22),
-        (0.14, 0.22, 0.32, 0.05),
-    ],
-    "S": [
-        (0.82, 0.16, 0.68, 0.05),
-        (0.68, 0.05, 0.32, 0.05),
-        (0.32, 0.05, 0.16, 0.18),
-        (0.16, 0.18, 0.16, 0.35),
-        (0.16, 0.35, 0.30, 0.46),
-        (0.30, 0.46, 0.70, 0.54),
-        (0.70, 0.54, 0.84, 0.66),
-        (0.84, 0.66, 0.84, 0.82),
-        (0.84, 0.82, 0.68, 0.95),
-        (0.68, 0.95, 0.32, 0.95),
-        (0.32, 0.95, 0.16, 0.84),
-    ],
-    "T": [
-        (0.08, 0.05, 0.92, 0.05),
-        (0.50, 0.05, 0.50, 0.95),
-    ],
-}
+# Restrained matte palette: neutral ground + white + 1 single OxygenOS red accent
+PURE_BLACK = (0, 0, 0)          # #000000
+CRISP_WHITE = (245, 245, 245)   # #F5F5F5
+MUTED_WHITE = (212, 212, 216)   # #D4D4D8 (13.8:1 contrast on #000000)
+SOFT_GRAY = (113, 113, 122)     # #71717A
+TRACK_GRAY = (38, 38, 42)       # #26262A
+OXYGEN_RED = (235, 0, 40)       # #EB0028
 
 
 def _png_chunk(chunk_type: bytes, payload: bytes) -> bytes:
@@ -140,17 +91,11 @@ def _ease_in_out_cubic(t: float) -> float:
     return 1.0 - ((-2.0 * t + 2.0) ** 3) / 2.0
 
 
-def _lerp_rgb(
-    c0: Tuple[int, int, int],
-    c1: Tuple[int, int, int],
-    t: float,
-) -> Tuple[int, int, int]:
+def _ease_out_back(t: float) -> float:
     t = _clamp01(t)
-    return (
-        int(c0[0] + (c1[0] - c0[0]) * t + 0.5),
-        int(c0[1] + (c1[1] - c0[1]) * t + 0.5),
-        int(c0[2] + (c1[2] - c0[2]) * t + 0.5),
-    )
+    c1 = 1.35
+    c3 = c1 + 1.0
+    return 1.0 + c3 * ((t - 1.0) ** 3) + c1 * ((t - 1.0) ** 2)
 
 
 def _smoothstep(edge0: float, edge1: float, x: float) -> float:
@@ -168,6 +113,14 @@ def _sd_capsule(px: float, py: float, ax: float, ay: float, bx: float, by: float
     return math.hypot(pax - bax * h, pay - bay * h) - r
 
 
+def _sd_rounded_box(px: float, py: float, hx: float, hy: float, r: float) -> float:
+    qx = abs(px) - (hx - r)
+    qy = abs(py) - (hy - r)
+    out_d = math.hypot(max(qx, 0.0), max(qy, 0.0))
+    in_d = min(max(qx, qy), 0.0)
+    return out_d + in_d - r
+
+
 def _blend_pixel(frame: bytearray, off: int, rgb: Tuple[int, int, int], alpha: float) -> None:
     if alpha <= 0.002:
         return
@@ -182,201 +135,194 @@ def _blend_pixel(frame: bytearray, off: int, rgb: Tuple[int, int, int], alpha: f
         frame[off + 2] = int(frame[off + 2] * inv + rgb[2] * alpha + 0.5)
 
 
-def _add_pixel(frame: bytearray, off: int, r: int, g: int, b: int) -> None:
-    nr = frame[off] + r
-    ng = frame[off + 1] + g
-    nb = frame[off + 2] + b
-    frame[off] = 255 if nr > 255 else nr
-    frame[off + 1] = 255 if ng > 255 else ng
-    frame[off + 2] = 255 if nb > 255 else nb
-
-
-def _precompute_ambient_glow(
+def _draw_circle_sdf(
+    frame: bytearray,
+    stride: int,
     width: int,
     height: int,
     cx: float,
     cy: float,
     radius: float,
-) -> List[Tuple[int, int, int, int, int]]:
-    """Precomputes a subtle, band-free OLED radial ambient glow behind the emblem."""
-    r_int = int(math.ceil(radius))
-    x0 = max(0, int(cx) - r_int)
-    x1 = min(width - 1, int(cx) + r_int)
-    y0 = max(0, int(cy) - r_int)
-    y1 = min(height - 1, int(cy) + r_int)
-    inv_r = 1.0 / max(1.0, radius)
-
-    glow: List[Tuple[int, int, int, int, int]] = []
-    for y in range(y0, y1 + 1):
+    rgb: Tuple[int, int, int],
+    opacity: float = 1.0,
+) -> None:
+    if opacity <= 0.002 or radius <= 0.1:
+        return
+    px0 = max(0, int(math.floor(cx - radius - 2.0)))
+    px1 = min(width - 1, int(math.ceil(cx + radius + 2.0)))
+    py0 = max(0, int(math.floor(cy - radius - 2.0)))
+    py1 = min(height - 1, int(math.ceil(cy + radius + 2.0)))
+    for y in range(py0, py1 + 1):
         dy = (y + 0.5) - cy
-        dy2 = dy * dy
-        for x in range(x0, x1 + 1):
+        row_base = y * stride + 1
+        for x in range(px0, px1 + 1):
             dx = (x + 0.5) - cx
-            d = math.sqrt(dx * dx + dy2) * inv_r
-            if d >= 1.0:
-                continue
-            # Smooth Gaussian-like falloff, subtle max luminance (~22)
-            fall = (1.0 - d) ** 2.6
-            r = int(8.0 * fall + 0.5)
-            g = int(20.0 * fall + 0.5)
-            b = int(34.0 * fall + 0.5)
-            if r or g or b:
-                glow.append((x, y, r, g, b))
-    return glow
+            dist = math.hypot(dx, dy) - radius
+            if dist <= 0.8:
+                cov = (1.0 - _smoothstep(-0.75, 0.75, dist)) * opacity
+                _blend_pixel(frame, row_base + x * 3, rgb, cov)
 
 
-def _precompute_ring_and_facets(
+def _draw_capsule_sdf(
+    frame: bytearray,
+    stride: int,
+    width: int,
+    height: int,
+    ax: float,
+    ay: float,
+    bx: float,
+    by: float,
+    radius: float,
+    rgb: Tuple[int, int, int],
+    opacity: float = 1.0,
+) -> None:
+    if opacity <= 0.002 or radius <= 0.1:
+        return
+    px0 = max(0, int(math.floor(min(ax, bx) - radius - 2.0)))
+    px1 = min(width - 1, int(math.ceil(max(ax, bx) + radius + 2.0)))
+    py0 = max(0, int(math.floor(min(ay, by) - radius - 2.0)))
+    py1 = min(height - 1, int(math.ceil(max(ay, by) + radius + 2.0)))
+    for y in range(py0, py1 + 1):
+        py = y + 0.5
+        row_base = y * stride + 1
+        for x in range(px0, px1 + 1):
+            px = x + 0.5
+            dist = _sd_capsule(px, py, ax, ay, bx, by, radius)
+            if dist <= 0.8:
+                cov = (1.0 - _smoothstep(-0.75, 0.75, dist)) * opacity
+                _blend_pixel(frame, row_base + x * 3, rgb, cov)
+
+
+def _draw_ring_frame_sdf(
+    frame: bytearray,
+    stride: int,
     width: int,
     height: int,
     cx: float,
     cy: float,
-    r_ring: float,
-) -> Tuple[
-    List[Tuple[int, int, float, float]],  # ring pixels: (x, y, alpha, angle_rad)
-    List[Tuple[int, int, float, int]],    # facet pixels: (x, y, alpha, facet_idx 0..5)
-]:
-    """
-    Precomputes the precision orbital bezel ring and 6 crystalline 60-degree
-    diamond/tick facets around the emblem.
-    """
-    ring_half_w = max(1.3, r_ring * 0.018)
-    inner_tick = r_ring * 0.875
-    outer_tick = r_ring * 0.945
-    tick_r = max(1.2, r_ring * 0.015)
+    half_size: float,
+    corner_r: float,
+    stroke_half: float,
+    angle_rad: float,
+    rgb: Tuple[int, int, int],
+    opacity: float = 1.0,
+) -> None:
+    """Draws a crisp matte rotated rounded-square frame (architectural outline)."""
+    if opacity <= 0.002 or half_size <= 1.0:
+        return
+    bound = half_size * 1.45 + stroke_half + 3.0
+    px0 = max(0, int(math.floor(cx - bound)))
+    px1 = min(width - 1, int(math.ceil(cx + bound)))
+    py0 = max(0, int(math.floor(cy - bound)))
+    py1 = min(height - 1, int(math.ceil(cy + bound)))
+    ca, sa = math.cos(-angle_rad), math.sin(-angle_rad)
 
-    # Precompute 6 facet segments at 60-degree intervals (starting at -90 deg / top)
-    facets = []
-    for k in range(6):
-        ang = math.radians(-90.0 + k * 60.0)
-        ca, sa = math.cos(ang), math.sin(ang)
-        facets.append((k, ca * inner_tick, sa * inner_tick, ca * outer_tick, sa * outer_tick))
-
-    pad = int(math.ceil(r_ring + ring_half_w)) + 4
-    x0 = max(0, int(cx) - pad)
-    x1 = min(width - 1, int(cx) + pad)
-    y0 = max(0, int(cy) - pad)
-    y1 = min(height - 1, int(cy) + pad)
-
-    ring_pix: List[Tuple[int, int, float, float]] = []
-    facet_pix: List[Tuple[int, int, float, int]] = []
-
-    r_min = r_ring - ring_half_w - 1.5
-    r_max = r_ring + ring_half_w + 1.5
-    f_min = inner_tick - tick_r - 1.5
-    f_max = outer_tick + tick_r + 1.5
-
-    for y in range(y0, y1 + 1):
+    for y in range(py0, py1 + 1):
         dy = (y + 0.5) - cy
-        dy2 = dy * dy
-        for x in range(x0, x1 + 1):
+        row_base = y * stride + 1
+        for x in range(px0, px1 + 1):
             dx = (x + 0.5) - cx
-            dist = math.sqrt(dx * dx + dy2)
-
-            if r_min <= dist <= r_max:
-                d_ring = abs(dist - r_ring) - ring_half_w
-                a_ring = 1.0 - _smoothstep(-0.75, 0.75, d_ring)
-                if a_ring > 0.005:
-                    ang = math.atan2(dy, dx)
-                    ring_pix.append((x, y, a_ring, ang))
-
-            if f_min <= dist <= f_max:
-                best_a = 0.0
-                best_k = 0
-                for k, ax, ay, bx, by in facets:
-                    d_f = _sd_capsule(dx, dy, ax, ay, bx, by, tick_r)
-                    af = 1.0 - _smoothstep(-0.75, 0.75, d_f)
-                    if af > best_a:
-                        best_a = af
-                        best_k = k
-                if best_a > 0.005:
-                    facet_pix.append((x, y, best_a, best_k))
-
-    return ring_pix, facet_pix
+            rx = dx * ca - dy * sa
+            ry = dx * sa + dy * ca
+            d_box = _sd_rounded_box(rx, ry, half_size, half_size, corner_r)
+            d_stroke = abs(d_box) - stroke_half
+            if d_stroke <= 0.8:
+                cov = (1.0 - _smoothstep(-0.75, 0.75, d_stroke)) * opacity
+                _blend_pixel(frame, row_base + x * 3, rgb, cov)
 
 
-def _precompute_emblem_pixels(
+def _precompute_lowercase_frost(
     width: int,
     height: int,
-    cx: float,
     cy: float,
-    size: float,
-) -> List[Tuple[int, int, float, Tuple[int, int, int]]]:
-    """
-    Precomputes the layered geometric Frost 'F' monogram with subtle vertical
-    white->ice-silver gradient and a crisp frost-cyan accent bar + diamond dot.
-    """
-    stroke_r = size * 0.145
-    x_left = -size * 0.36
-    x_top_right = size * 0.44
-    x_mid_right = size * 0.26
-    y_top = -size * 0.62
-    y_bot = size * 0.62
-    y_mid = size * 0.03
-
-    pad = int(math.ceil(size * 0.95)) + 4
-    x0 = max(0, int(cx) - pad)
-    x1 = min(width - 1, int(cx) + pad)
-    y0 = max(0, int(cy) - pad)
-    y1 = min(height - 1, int(cy) + pad)
-
-    pixels: List[Tuple[int, int, float, Tuple[int, int, int]]] = []
-    for y in range(y0, y1 + 1):
-        dy = (y + 0.5) - cy
-        v_grad = _clamp01((dy - y_top) / max(1.0, y_bot - y_top))
-        stem_rgb = _lerp_rgb(PURE_WHITE, ICE_LIGHT, v_grad * 0.35)
-        for x in range(x0, x1 + 1):
-            dx = (x + 0.5) - cx
-
-            d_stem = _sd_capsule(dx, dy, x_left, y_top, x_left, y_bot, stroke_r)
-            d_top = _sd_capsule(dx, dy, x_left, y_top, x_top_right, y_top, stroke_r)
-            d_mid = _sd_capsule(dx, dy, x_left + stroke_r * 2.15, y_mid, x_mid_right, y_mid, stroke_r * 0.92)
-
-            d_white = min(d_stem, d_top)
-            a_white = 1.0 - _smoothstep(-0.75, 0.75, d_white)
-            a_accent = 1.0 - _smoothstep(-0.75, 0.75, d_mid)
-
-            alpha = max(a_white, a_accent)
-            if alpha <= 0.005:
-                continue
-            if a_accent > a_white:
-                h_grad = _clamp01((dx - x_left) / max(1.0, x_mid_right - x_left))
-                rgb = _lerp_rgb(ICE_CYAN, ICE_DEEP, h_grad * 0.45)
-            else:
-                rgb = stem_rgb
-            pixels.append((x, y, alpha, rgb))
-    return pixels
-
-
-def _precompute_wordmark_pixels(
-    width: int,
-    height: int,
-    text: str,
-    cy: float,
-    char_h: float,
-    tracking: float,
+    x_height: float,
     stroke_r: float,
 ) -> List[Tuple[int, int, float]]:
-    """Precomputes anti-aliased thin geometric vector-stroke wordmark pixels."""
-    char_w = char_h * 0.68
-    total_w = len(text) * char_w + max(0, len(text) - 1) * tracking
-    start_x = (width - total_w) * 0.5
-    top_y = cy - char_h * 0.5
+    """
+    Precomputes a clean, tightly kerned geometric sans lowercase 'frost' wordmark
+    using analytic capsule & circular arc SDFs (no blocky bitmap font, no wide tracking).
+    """
+    # Baseline at cy + x_height*0.42, x-height top at cy - x_height*0.58
+    base_y = cy + x_height * 0.42
+    mid_y = base_y - x_height
+    asc_y = base_y - x_height * 1.42
 
-    segs: List[Tuple[float, float, float, float]] = []
-    for idx, ch in enumerate(text):
-        gx = start_x + idx * (char_w + tracking)
-        for sx0, sy0, sx1, sy1 in VECTOR_STROKES.get(ch, ()):
-            segs.append((
-                gx + sx0 * char_w,
-                top_y + sy0 * char_h,
-                gx + sx1 * char_w,
-                top_y + sy1 * char_h,
-            ))
+    # Advance widths and kerning for balanced geometric sans typography
+    # Glyph definitions as (kind, params):
+    #   'seg': (ax, ay, bx, by)
+    #   'arc': (cx, cy, r, a0_deg, a1_deg)  # screen coords: 0=+x, 90=+y, -90=-y
+    def sample_arc(acx: float, acy: float, ar: float, a0: float, a1: float, steps: int = 12) -> List[Tuple[float, float, float, float]]:
+        pts = [
+            (
+                acx + ar * math.cos(math.radians(a0 + (a1 - a0) * i / steps)),
+                acy + ar * math.sin(math.radians(a0 + (a1 - a0) * i / steps)),
+            )
+            for i in range(steps + 1)
+        ]
+        return [(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) for i in range(steps)]
 
-    px0 = max(0, int(math.floor(start_x - stroke_r - 2)))
-    px1 = min(width - 1, int(math.ceil(start_x + total_w + stroke_r + 2)))
-    py0 = max(0, int(math.floor(top_y - stroke_r - 2)))
-    py1 = min(height - 1, int(math.ceil(top_y + char_h + stroke_r + 2)))
+    # Build glyphs in local x starting from 0, returning (segments, advance_w)
+    h = x_height
+    r_o = h * 0.48
+    glyph_specs: List[Tuple[List[Tuple[float, float, float, float]], float]] = []
+
+    # 'f': stem + top hook arc + crossbar
+    f_x = h * 0.28
+    f_hook_r = h * 0.24
+    f_segs = [
+        (f_x, asc_y + f_hook_r, f_x, base_y),
+        (f_x - h * 0.24, mid_y + h * 0.04, f_x + h * 0.30, mid_y + h * 0.04),
+    ] + sample_arc(f_x + f_hook_r, asc_y + f_hook_r, f_hook_r, 180.0, 275.0, 10)
+    glyph_specs.append((f_segs, h * 0.66))
+
+    # 'r': vertical stem + clean shoulder arc
+    r_x = h * 0.14
+    r_sh = h * 0.32
+    r_segs = [
+        (r_x, mid_y, r_x, base_y),
+    ] + sample_arc(r_x + r_sh, mid_y + r_sh, r_sh, 180.0, 268.0, 10)
+    glyph_specs.append((r_segs, h * 0.62))
+
+    # 'o': clean geometric circle
+    o_cx = r_o + h * 0.04
+    o_cy = base_y - r_o
+    o_segs = sample_arc(o_cx, o_cy, r_o, 0.0, 360.0, 24)
+    glyph_specs.append((o_segs, r_o * 2.0 + h * 0.14))
+
+    # 's': smooth double-curve geometric lowercase s
+    s_w = h * 0.68
+    s_cx = s_w * 0.5 + h * 0.04
+    s_r = h * 0.25
+    s_segs = (
+        sample_arc(s_cx, mid_y + s_r, s_r, -25.0, -250.0, 12)
+        + [(s_cx - s_r * 0.35, mid_y + s_r * 1.92, s_cx + s_r * 0.35, base_y - s_r * 1.92)]
+        + sample_arc(s_cx, base_y - s_r, s_r, -70.0, 155.0, 12)
+    )
+    glyph_specs.append((s_segs, s_w + h * 0.12))
+
+    # 't': stem + bottom hook + crossbar
+    t_x = h * 0.26
+    t_hr = h * 0.22
+    t_segs = [
+        (t_x, asc_y + h * 0.18, t_x, base_y - t_hr),
+        (t_x - h * 0.22, mid_y + h * 0.04, t_x + h * 0.28, mid_y + h * 0.04),
+    ] + sample_arc(t_x + t_hr, base_y - t_hr, t_hr, 180.0, 88.0, 10)
+    glyph_specs.append((t_segs, h * 0.58))
+
+    gap = h * 0.14
+    total_w = sum(adv for _, adv in glyph_specs) + gap * (len(glyph_specs) - 1)
+    cursor_x = (width - total_w) * 0.5
+
+    all_segs: List[Tuple[float, float, float, float]] = []
+    for segs, adv in glyph_specs:
+        for ax, ay, bx, by in segs:
+            all_segs.append((cursor_x + ax, ay, cursor_x + bx, by))
+        cursor_x += adv + gap
+
+    px0 = max(0, int(math.floor((width - total_w) * 0.5 - stroke_r - 3)))
+    px1 = min(width - 1, int(math.ceil((width + total_w) * 0.5 + stroke_r + 3)))
+    py0 = max(0, int(math.floor(asc_y - stroke_r - 3)))
+    py1 = min(height - 1, int(math.ceil(base_y + stroke_r + 3)))
 
     pixels: List[Tuple[int, int, float]] = []
     for y in range(py0, py1 + 1):
@@ -384,7 +330,7 @@ def _precompute_wordmark_pixels(
         for x in range(px0, px1 + 1):
             px = x + 0.5
             best_d = 1e9
-            for ax, ay, bx, by in segs:
+            for ax, ay, bx, by in all_segs:
                 d = _sd_capsule(px, py, ax, ay, bx, by, stroke_r)
                 if d < best_d:
                     best_d = d
@@ -394,73 +340,17 @@ def _precompute_wordmark_pixels(
     return pixels
 
 
-def _draw_gradient_pill_sdf(
-    frame: bytearray,
-    stride: int,
-    width: int,
-    height: int,
-    x0: float,
-    x1: float,
-    cy: float,
-    radius: float,
-    c_left: Tuple[int, int, int],
-    c_right: Tuple[int, int, int],
-    opacity: float = 1.0,
-    with_bloom: bool = False,
-) -> None:
-    """Draws an anti-aliased horizontal capsule with optional gradient and soft bloom."""
-    if opacity <= 0.002 or x1 <= x0:
-        return
-    ax = x0 + radius
-    bx = x1 - radius
-    if bx < ax:
-        mid = 0.5 * (x0 + x1)
-        ax = bx = mid
-
-    bloom_pad = radius * 3.5 if with_bloom else 2.0
-    px0 = max(0, int(math.floor(x0 - bloom_pad)))
-    px1 = min(width - 1, int(math.ceil(x1 + bloom_pad)))
-    py0 = max(0, int(math.floor(cy - radius - bloom_pad)))
-    py1 = min(height - 1, int(math.ceil(cy + radius + bloom_pad)))
-    span = max(1.0, x1 - x0)
-
-    for y in range(py0, py1 + 1):
-        dy = (y + 0.5) - cy
-        row_base = y * stride + 1
-        for x in range(px0, px1 + 1):
-            px = x + 0.5
-            cx_c = ax if px < ax else (bx if px > bx else px)
-            dist = math.hypot(px - cx_c, dy) - radius
-            off = row_base + x * 3
-
-            if with_bloom and dist > 0.0 and dist < bloom_pad:
-                bf = ((1.0 - dist / bloom_pad) ** 2.4) * 0.28 * opacity
-                _add_pixel(frame, off, int(70 * bf), int(165 * bf), int(235 * bf))
-
-            if dist <= 0.8:
-                cov = (1.0 - _smoothstep(-0.75, 0.75, dist)) * opacity
-                if cov > 0.002:
-                    frac = _clamp01((px - x0) / span)
-                    rgb = _lerp_rgb(c_left, c_right, frac)
-                    _blend_pixel(frame, off, rgb, cov)
-
-
-def _angular_dist(a: float, b: float) -> float:
-    d = (a - b + math.pi) % (2.0 * math.pi) - math.pi
-    return abs(d)
-
-
 def generate_bootanimation_zip(
     out_zip: Path,
     width: int = 720,
     height: int = 1650,
     fps: int = 60,
     intro_frames: int = 24,
-    loop_frames: int = 40,
+    loop_frames: int = 48,
     preview_dir: Optional[Path] = None,
 ) -> dict:
     """
-    Synthesizes a flagship minimalist dark-mode 60fps Android bootanimation.zip
+    Synthesizes a matte, high-contrast 60fps Android bootanimation.zip
     (pure Python stdlib, ZIP_STORED, deterministic timestamps).
     """
     t0 = time.perf_counter()
@@ -474,157 +364,161 @@ def generate_bootanimation_zip(
 
     cx = width * 0.5
     cy = height * 0.445
-    r_ring = min(width, height) * 0.165
-    emblem_size = r_ring * 0.62
+    unit = min(width, height)
 
-    ambient_glow = _precompute_ambient_glow(width, height, cx, cy, r_ring * 1.95)
-    ring_pix, facet_pix = _precompute_ring_and_facets(width, height, cx, cy, r_ring)
-    emblem_full = _precompute_emblem_pixels(width, height, cx, cy, emblem_size)
+    # Geometric emblem dimensions
+    core_r = unit * 0.028
+    orbit_r_base = unit * 0.095
+    petal_len_base = unit * 0.052
+    petal_r = unit * 0.0145
+    frame_half = unit * 0.145
+    frame_corner = unit * 0.036
+    frame_stroke = max(1.6, unit * 0.0026)
 
-    # Material horizontal pill progress bar geometry
-    bar_w = width * 0.36
+    # Flat matte progress pill dimensions
+    bar_w = width * 0.34
     bar_x0 = (width - bar_w) * 0.5
     bar_x1 = bar_x0 + bar_w
     bar_cy = height * 0.615
-    bar_radius = max(3.0, min(width, height) * 0.0052)
+    bar_r = max(2.8, unit * 0.0045)
 
-    # Clean geometric vector wordmark below the pill bar
-    wordmark_pix = _precompute_wordmark_pixels(
+    # Clean geometric lowercase 'frost' wordmark
+    wordmark_pix = _precompute_lowercase_frost(
         width=width,
         height=height,
-        text="FROST",
-        cy=height * 0.665,
-        char_h=max(14.0, min(width, height) * 0.024),
-        tracking=max(6.0, min(width, height) * 0.018),
-        stroke_r=max(1.05, min(width, height) * 0.0018),
+        cy=height * 0.672,
+        x_height=max(16.0, unit * 0.030),
+        stroke_r=max(1.6, unit * 0.0028),
     )
 
-    facet_angles = [math.radians(-90.0 + k * 60.0) for k in range(6)]
-
-    def stamp_scene(
+    def draw_kinetic_emblem(
         frame: bytearray,
-        emblem_pix: List[Tuple[int, int, float, Tuple[int, int, int]]],
-        emblem_alpha: float,
-        ring_alpha: float,
-        orbit_angle: float,
-        glow_scale: float,
-        wordmark_alpha: float,
+        rot_rad: float,
+        spread: float,
+        petal_scale: float,
+        frame_alpha: float,
+        core_scale: float,
+        opacity: float,
     ) -> None:
-        # 1. Subtle radial ambient glow
-        if glow_scale > 0.01:
-            for x, y, r, g, b in ambient_glow:
-                off = y * stride + 1 + x * 3
-                frame[off] = int(r * glow_scale + 0.5)
-                frame[off + 1] = int(g * glow_scale + 0.5)
-                frame[off + 2] = int(b * glow_scale + 0.5)
+        # 1. Subtle matte architectural rounded-square outer frame (rotates counter-phase)
+        if frame_alpha > 0.01:
+            _draw_ring_frame_sdf(
+                frame, stride, width, height,
+                cx, cy,
+                half_size=frame_half,
+                corner_r=frame_corner,
+                stroke_half=frame_stroke,
+                angle_rad=-rot_rad * 0.5 + math.pi * 0.25,
+                rgb=TRACK_GRAY,
+                opacity=frame_alpha * opacity,
+            )
 
-        # 2. Precision orbital ring with dual opposing light arcs
-        if ring_alpha > 0.01:
-            opp_angle = orbit_angle + math.pi
-            for x, y, a, ang in ring_pix:
-                d1 = _angular_dist(ang, orbit_angle)
-                d2 = _angular_dist(ang, opp_angle)
-                arc1 = max(0.0, 1.0 - d1 / 0.85) ** 2.0
-                arc2 = max(0.0, 1.0 - d2 / 0.55) ** 2.2
-                rgb = _lerp_rgb(RING_MUTED, ICE_CYAN, arc1 * 0.9)
-                rgb = _lerp_rgb(rgb, PURE_WHITE, max(arc1 * arc1 * 0.75, arc2 * 0.55))
-                _blend_pixel(frame, y * stride + 1 + x * 3, rgb, a * ring_alpha)
+        # 2. Four weighted matte white geometric capsules orbiting the crimson core
+        r_orb = orbit_r_base * spread
+        p_half = petal_len_base * 0.5 * petal_scale
+        for k in range(4):
+            ang = rot_rad + k * (math.pi * 0.5)
+            # Capsule center lies on orbit circle, oriented tangentially for sleek kinetic flow
+            px_c = cx + math.cos(ang) * r_orb
+            py_c = cy + math.sin(ang) * r_orb
+            tx = -math.sin(ang)
+            ty = math.cos(ang)
+            ax = px_c - tx * p_half
+            ay = py_c - ty * p_half
+            bx = px_c + tx * p_half
+            by = py_c + ty * p_half
+            # Alternate crisp white and subtle soft-white for tactile depth without gradients
+            col = CRISP_WHITE if (k % 2 == 0) else MUTED_WHITE
+            _draw_capsule_sdf(
+                frame, stride, width, height,
+                ax, ay, bx, by, petal_r, col, opacity=opacity,
+            )
 
-            # 3. 6 crystalline bezel facets that shimmer when orbital light passes
-            facet_colors = []
-            for fa in facet_angles:
-                d1 = _angular_dist(fa, orbit_angle)
-                d2 = _angular_dist(fa, opp_angle)
-                hl = max(max(0.0, 1.0 - d1 / 0.75) ** 1.8, max(0.0, 1.0 - d2 / 0.55) ** 2.0 * 0.65)
-                facet_colors.append(_lerp_rgb(FACET_MUTED, PURE_WHITE, hl))
-
-            for x, y, a, k in facet_pix:
-                _blend_pixel(frame, y * stride + 1 + x * 3, facet_colors[k], a * ring_alpha)
-
-        # 4. Crisp layered Frost monogram
-        if emblem_alpha > 0.01:
-            for x, y, a, rgb in emblem_pix:
-                _blend_pixel(frame, y * stride + 1 + x * 3, rgb, a * emblem_alpha)
-
-        # 5. Subtle wide-tracked vector wordmark
-        if wordmark_alpha > 0.01:
-            for x, y, a in wordmark_pix:
-                _blend_pixel(frame, y * stride + 1 + x * 3, WORDMARK_GRAY, a * wordmark_alpha)
+        # 3. Single deliberate brand accent: matte OxygenOS crimson core
+        _draw_circle_sdf(
+            frame, stride, width, height,
+            cx, cy, core_r * core_scale, OXYGEN_RED, opacity=opacity,
+        )
 
     def render_intro(idx: int, total: int) -> bytes:
         frame = bytearray(black_template)
         t = (idx + 1) / total
         ease = _ease_out_cubic(t)
+        spring = _ease_out_back(t)
 
-        scale = 0.88 + 0.12 * ease
-        pix = emblem_full if abs(scale - 1.0) < 0.003 else _precompute_emblem_pixels(
-            width, height, cx, cy, emblem_size * scale
-        )
-        orbit = -math.pi * 0.5 + (ease - 1.0) * 1.1
-
-        stamp_scene(
+        draw_kinetic_emblem(
             frame=frame,
-            emblem_pix=pix,
-            emblem_alpha=_clamp01(t * 1.45),
-            ring_alpha=_ease_out_cubic((t - 0.15) / 0.85),
-            orbit_angle=orbit,
-            glow_scale=ease,
-            wordmark_alpha=_ease_out_cubic((t - 0.35) / 0.65),
+            rot_rad=(1.0 - ease) * (-math.pi * 0.5),
+            spread=0.35 + 0.65 * spring,
+            petal_scale=0.30 + 0.70 * ease,
+            frame_alpha=_ease_out_cubic((t - 0.25) / 0.75),
+            core_scale=spring,
+            opacity=_clamp01(t * 1.6),
         )
 
-        track_alpha = _ease_out_cubic((t - 0.30) / 0.70)
-        if track_alpha > 0.01:
-            _draw_gradient_pill_sdf(
+        # Wordmark fades in cleanly once mark settles
+        wm_alpha = _ease_out_cubic((t - 0.30) / 0.70)
+        if wm_alpha > 0.01:
+            for x, y, a in wordmark_pix:
+                _blend_pixel(frame, y * stride + 1 + x * 3, MUTED_WHITE, a * wm_alpha)
+
+        # Matte track fades in
+        tr_alpha = _ease_out_cubic((t - 0.40) / 0.60)
+        if tr_alpha > 0.01:
+            _draw_capsule_sdf(
                 frame, stride, width, height,
-                bar_x0, bar_x1, bar_cy, bar_radius,
-                TRACK_GRAY, TRACK_GRAY, opacity=track_alpha,
+                bar_x0 + bar_r, bar_cy, bar_x1 - bar_r, bar_cy,
+                bar_r, TRACK_GRAY, opacity=tr_alpha,
             )
-            lead_t = _ease_out_cubic((t - 0.55) / 0.45)
-            if lead_t > 0.01:
-                pill_len = max(bar_radius * 2.0, bar_w * 0.24 * lead_t)
-                _draw_gradient_pill_sdf(
-                    frame, stride, width, height,
-                    bar_x0, bar_x0 + pill_len, bar_cy, bar_radius,
-                    ICE_DEEP, PURE_WHITE, opacity=lead_t, with_bloom=True,
-                )
 
         return encode_rgb_png(width, height, frame, compress_level=1)
 
     def render_loop(idx: int, total: int) -> bytes:
         frame = bytearray(black_template)
-        local_t = idx / total
-        orbit = -math.pi * 0.5 + local_t * 2.0 * math.pi
-        glow_pulse = 0.88 + 0.12 * math.sin(local_t * 2.0 * math.pi)
+        t = idx / total
 
-        stamp_scene(
+        # Two crisp 90-degree weighted quarter-turns per loop (total 180 deg = seamless symmetry)
+        half_phase = (t * 2.0) % 1.0
+        half_idx = int(t * 2.0)
+        step_ease = _ease_in_out_cubic(half_phase)
+        rot = (half_idx + step_ease) * (math.pi * 0.5)
+
+        # Capsules smoothly expand outward mid-turn and snap back inward on settle
+        breath = math.sin(half_phase * math.pi)
+        spread = 1.0 + 0.16 * breath
+        petal_scale = 1.0 + 0.22 * breath
+        core_scale = 1.0 - 0.10 * breath
+
+        draw_kinetic_emblem(
             frame=frame,
-            emblem_pix=emblem_full,
-            emblem_alpha=1.0,
-            ring_alpha=1.0,
-            orbit_angle=orbit,
-            glow_scale=glow_pulse,
-            wordmark_alpha=1.0,
+            rot_rad=rot,
+            spread=spread,
+            petal_scale=petal_scale,
+            frame_alpha=1.0,
+            core_scale=core_scale,
+            opacity=1.0,
         )
 
-        _draw_gradient_pill_sdf(
+        for x, y, a in wordmark_pix:
+            _blend_pixel(frame, y * stride + 1 + x * 3, MUTED_WHITE, a)
+
+        # Matte flat progress track + crisp white moving pill
+        _draw_capsule_sdf(
             frame, stride, width, height,
-            bar_x0, bar_x1, bar_cy, bar_radius,
-            TRACK_GRAY, TRACK_GRAY, opacity=1.0,
+            bar_x0 + bar_r, bar_cy, bar_x1 - bar_r, bar_cy,
+            bar_r, TRACK_GRAY, opacity=1.0,
         )
-
-        head_frac = _ease_in_out_cubic(min(1.0, local_t * 1.25))
-        tail_frac = _ease_in_out_cubic(max(0.0, (local_t - 0.20) / 0.80))
-        seg_x0 = bar_x0 + bar_w * tail_frac
-        seg_x1 = bar_x0 + bar_w * head_frac
-        if seg_x1 - seg_x0 < bar_radius * 2.0:
-            mid = 0.5 * (seg_x0 + seg_x1)
-            seg_x0 = max(bar_x0, mid - bar_radius)
-            seg_x1 = min(bar_x1, mid + bar_radius)
-
-        _draw_gradient_pill_sdf(
+        head = _ease_in_out_cubic(min(1.0, t * 1.25))
+        tail = _ease_in_out_cubic(max(0.0, (t - 0.22) / 0.78))
+        sx0 = bar_x0 + bar_w * tail + bar_r
+        sx1 = bar_x0 + bar_w * head - bar_r
+        if sx1 < sx0:
+            mid = 0.5 * (sx0 + sx1)
+            sx0 = sx1 = max(bar_x0 + bar_r, min(bar_x1 - bar_r, mid))
+        _draw_capsule_sdf(
             frame, stride, width, height,
-            seg_x0, seg_x1, bar_cy, bar_radius,
-            ICE_DEEP, PURE_WHITE, opacity=1.0, with_bloom=True,
+            sx0, bar_cy, sx1, bar_cy,
+            bar_r, CRISP_WHITE, opacity=1.0,
         )
 
         return encode_rgb_png(width, height, frame, compress_level=1)
@@ -675,7 +569,7 @@ def generate_bootanimation_zip(
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate pure-Python 60fps flagship minimalist Frost Android bootanimation.zip"
+        description="Generate pure-Python 60fps matte kinetic Frost Android bootanimation.zip"
     )
     parser.add_argument(
         "--out",
@@ -687,7 +581,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--height", type=int, default=1650, help="Frame height in px (default: 1650)")
     parser.add_argument("--fps", type=int, default=60, help="Playback framerate (default: 60)")
     parser.add_argument("--intro-frames", type=int, default=24, help="Frames in part0 intro (default: 24)")
-    parser.add_argument("--loop-frames", type=int, default=40, help="Frames in part1 loop (default: 40)")
+    parser.add_argument("--loop-frames", type=int, default=48, help="Frames in part1 loop (default: 48)")
     parser.add_argument(
         "--preview-dir",
         type=Path,
